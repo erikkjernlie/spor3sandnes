@@ -7,6 +7,7 @@ import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import Admin from "@/pages/Admin";
+import BookingRedirect from "@/pages/BookingRedirect";
 
 const Home = () => (
   <>
@@ -30,6 +31,7 @@ const App = () => (
   <BrowserRouter>
     <Routes>
       <Route path="/" element={<Home />} />
+      <Route path="/booking" element={<BookingRedirect />} />
       <Route path="/admin" element={<Admin />} />
     </Routes>
   </BrowserRouter>

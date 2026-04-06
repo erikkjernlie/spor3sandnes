@@ -1,4 +1,11 @@
 {
+  "redirects": [
+    {
+      "source": "/booking",
+      "destination": "https://spor-3.resos.com/booking",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/api/(.*)",
