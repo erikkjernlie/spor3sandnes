@@ -1,8 +1,8 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { list } from "@vercel/blob";
 
-const FALLBACK_MENU_URL =
-  "https://cdn.prod.website-files.com/63a2161950ebce0ce95268f9/6985d7bce3b0bcfd13203048_meny2026%20korrektur2.pdf";
+/** Served from `public/meny.pdf` when no menu is uploaded to Vercel Blob (Admin). */
+const FALLBACK_MENU_PATH = "/meny.pdf";
 
 export default async function handler(_req: VercelRequest, res: VercelResponse) {
   res.setHeader("Cache-Control", "private, no-cache, no-store, must-revalidate");
@@ -21,9 +21,9 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
       return res.redirect(302, blobs[0].url);
     }
 
-    return res.redirect(302, FALLBACK_MENU_URL);
+    return res.redirect(302, FALLBACK_MENU_PATH);
   } catch (error) {
     console.error("Menu redirect failed:", error);
-    return res.redirect(302, FALLBACK_MENU_URL);
+    return res.redirect(302, FALLBACK_MENU_PATH);
   }
 }

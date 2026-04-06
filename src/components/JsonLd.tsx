@@ -94,8 +94,7 @@ const jsonLd = {
     },
   ],
   sameAs: ["https://www.facebook.com/SPOR3Sandnes/"],
-  hasMenu:
-    "https://cdn.prod.website-files.com/63a2161950ebce0ce95268f9/6985d7bce3b0bcfd13203048_meny2026%20korrektur2.pdf",
+  hasMenu: "https://www.spor3sandnes.no/meny.pdf",
   acceptsReservations: "True",
   potentialAction: {
     "@type": "ReserveAction",

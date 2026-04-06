@@ -77,9 +77,9 @@ const Testimonials = () => {
             <img
               src="/tripadvisor-rated.png"
               alt="Spor 3 Sandnes på TripAdvisor - høyt rangert bar og restaurant"
-              className="h-10 md:h-12"
-              width="120"
-              height="48"
+              className="h-10 md:h-12 w-auto max-w-full object-contain"
+              width={397}
+              height={112}
             />
           </a>
         </div>
