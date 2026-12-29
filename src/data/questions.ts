@@ -1,0 +1,317 @@
+import type { resolvePage } from "@/language";
+import {
+  steak,
+  ulfBurger,
+  bbqBurger,
+  steakSandwich,
+  nachos,
+  dishId,
+  localizeItem,
+} from "./menu";
+import {
+  hours,
+  kitchenClose,
+  mapUrl,
+  bookingUrl,
+  phone,
+  stationInfo,
+} from "./place";
+
+export interface Question {
+  id: string;
+  question: string;
+  answer: string;
+  href: string;
+  link: string;
+}
+
+// Keep consecutive days with the same kitchen hours together.
+function kitchenWeek(english: boolean) {
+  const groups: { first: string; last: string; start: string | null }[] = [];
+  for (const row of hours) {
+    const label = english ? row.day : row.label.toLowerCase();
+    const prev = groups[groups.length - 1];
+    if (prev && prev.start === row.kitchen) prev.last = label;
+    else groups.push({ first: label, last: label, start: row.kitchen });
+  }
+  return groups
+    .map(({ first, last, start }) => {
+      const days = first === last ? first : first + "–" + last;
+      const times = start
+        ? start + "–" + kitchenClose
+        : english
+          ? "closed"
+          : "stengt";
+      return days.charAt(0).toUpperCase() + days.slice(1) + " " + times + ".";
+    })
+    .join(" ");
+}
+
+export function questionsFor({
+  page,
+  english,
+  t,
+  url,
+}: ReturnType<typeof resolvePage>): Question[] {
+  const call = {
+    href: "tel:" + phone,
+    link: t("Ring 51 53 69 00", "Call +47 51 53 69 00"),
+  };
+  const book = { href: bookingUrl, link: t("Bestill bord", "Book a table") };
+  const menu = {
+    href: url("/meny"),
+    link: t("Se hele menyen", "View the menu"),
+  };
+  switch (page) {
+    case "/":
+      return [
+        {
+          id: "location",
+          question: t("Hvor ligger Spor 3?", "Where is Spor 3?"),
+          answer: t(
+            "Spor 3 er en gastropub og restaurant i Kirkegata 1 i Sandnes sentrum. Du finner oss i Folkets Hus, rett over gata fra Sandnes sentrum stasjon.",
+            "Spor 3 is a gastropub and restaurant at Kirkegata 1 in central Sandnes, Norway. Look for Folkets Hus just across the street from Sandnes sentrum station.",
+          ),
+          href: mapUrl,
+          link: t("Vis på kart", "Get directions"),
+        },
+        {
+          id: "kitchen",
+          question: t("Når serverer dere mat?", "When do you serve food?"),
+          answer:
+            kitchenWeek(english) +
+            t(
+              " På helligdager kan tidene variere.",
+              " Holiday hours may vary.",
+            ),
+          href: "#apningstider",
+          link: t("Se alle åpningstider", "View opening hours"),
+        },
+        {
+          id: "signature",
+          question: t(
+            "Hva er signaturretten på Spor 3?",
+            "What is your signature dish?",
+          ),
+          answer: t(
+            `Husets signaturrett er marinert indrefilet av okse med fries og valgfri saus. Den minste porsjonen koster ${steak.price} kr. Jakob anbefaler peppersausen.`,
+            `Our signature dish is marinated beef fillet with fries and your choice of sauce, from ${steak.price} kr. Jakob recommends the pepper sauce.`,
+          ),
+          href: url("/biff"),
+          link: t("Se porsjoner og priser", "See portions and prices"),
+        },
+        {
+          id: "outdoors",
+          question: t(
+            "Har Spor 3 uteservering?",
+            "Can we eat outside at Spor 3?",
+          ),
+          answer: t(
+            "Ja, vi har utebord i Kirkegata med parasoller og varmeovner. Ring oss på 51 53 69 00 samme dag for å sjekke om uteplassen er åpen.",
+            "Yes, our terrace on Kirkegata has parasols and outdoor heaters. Call +47 51 53 69 00 on the day to check if it’s open.",
+          ),
+          href: url("/uteservering"),
+          link: t("Mer om uteserveringen", "Explore outdoor dining"),
+        },
+        {
+          id: "reservations",
+          question: t("Hvordan bestiller vi bord?", "How do we book a table?"),
+          answer: t(
+            "Velg dato, tidspunkt og antall gjester i bordbestillingen. Hvis du ikke finner plass til hele gruppen, kan du ringe oss på 51 53 69 00.",
+            "Select your date, time and party size when booking online. If you can’t find a table for the whole group, call +47 51 53 69 00.",
+          ),
+          ...book,
+        },
+      ];
+    case "/meny": {
+      const weekend = hours
+        .filter((row) => row.day === "Saturday" || row.day === "Sunday")
+        .map((row) => {
+          const day = t(row.label, row.day);
+          if (!row.kitchen)
+            return t(
+              `${day} er kjøkkenet stengt.`,
+              `The kitchen is closed on ${day}.`,
+            );
+          if (row.open !== row.kitchen)
+            return t(
+              `${day} åpner gastropuben kl. ${row.open}, og kjøkkenet serverer mat fra ${row.kitchen} til ${kitchenClose}.`,
+              `On ${day} the pub opens at ${row.open} and the kitchen serves food from ${row.kitchen} to ${kitchenClose}.`,
+            );
+          return t(
+            `${day} serverer vi mat fra ${row.kitchen} til ${kitchenClose}.`,
+            `On ${day} we serve food from ${row.kitchen} to ${kitchenClose}.`,
+          );
+        })
+        .join(" ");
+      const answers: Question[] = [
+        {
+          id: "weekend",
+          question: t(
+            "Når kan vi spise i helgen?",
+            "When can we eat at the weekend?",
+          ),
+          answer:
+            weekend +
+            t(" Helligdager kan ha andre tider.", " Holiday hours may vary."),
+          href: "#apningstider",
+          link: t("Se hele uken", "See the full week"),
+        },
+      ];
+      const under200 = [steakSandwich, nachos].filter(
+        (item) => item.price < 200,
+      );
+      if (under200.length) {
+        const examples = under200.map(
+          (item) =>
+            localizeItem(item, english).name +
+            t(" til ", " for ") +
+            item.price +
+            " kr",
+        );
+        answers.push({
+          id: "under-200",
+          question: t(
+            "Hva kan jeg spise for under 200 kr?",
+            "What can I order for under NOK 200?",
+          ),
+          answer:
+            t("Prøv ", "Try ") + examples.join(t(" eller ", " or ")) + ".",
+          href: "#" + dishId(under200[0]),
+          link: t("Se retten og allergenene", "See the dish and allergens"),
+        });
+      }
+      return answers;
+    }
+    case "/biff":
+      return [
+        {
+          id: "portions",
+          question: t(
+            "Hvor stor er biffen, og hva koster den?",
+            "What sizes of steak do you serve?",
+          ),
+          answer: t(
+            `På Spor 3 koster 100 g marinert indrefilet ${steak.price} kr og 160 g koster ${steak.largePrice} kr. Fries og valgfri saus følger med begge størrelsene.`,
+            `Our marinated beef fillet comes in two sizes, 100 g for ${steak.price} kr or 160 g for ${steak.largePrice} kr. Both come with fries and your choice of sauce.`,
+          ),
+          ...book,
+        },
+        {
+          id: "other-steaks",
+          question: t(
+            "Har dere andre biffretter?",
+            "What other steak dishes do you serve?",
+          ),
+          answer: t(
+            "Ja, vi har også biffsnadder med løk og paprika og en steak sandwich med marinert roastbiff på husets focaccia.",
+            "Yes. We also serve strips of beef fillet with onions and peppers, and a steak sandwich with marinated roast beef on house focaccia.",
+          ),
+          href: url("/meny") + "#biff",
+          link: t("Se alle biffrettene", "See all steak dishes"),
+        },
+      ];
+    case "/burger":
+      return [
+        {
+          id: "spicy",
+          question: t(
+            "Hvilken burger har jalapeños?",
+            "Which burger is spicy?",
+          ),
+          answer: t(
+            `Ulf-burgeren har både jalapeños og chilimayo. Den koster ${ulfBurger.price} kr. Vil du heller ha husets BBQ-saus og hjemmelaget dressing, kan du velge BBQ Cheeseburger spesial til ${bbqBurger.price} kr.`,
+            `The Ulf burger comes with jalapeños and chilli mayo for ${ulfBurger.price} kr. For house BBQ sauce and homemade dressing, try the BBQ Cheeseburger Special for ${bbqBurger.price} kr.`,
+          ),
+          ...book,
+        },
+        {
+          id: "sides",
+          question: t(
+            "Følger det med fries?",
+            "Do the burgers come with fries?",
+          ),
+          answer: t(
+            "Begge burgerne serveres med fries og to dipper. Til Ulf-burgeren kan du velge løkringer i stedet for fries.",
+            "Both burgers come with fries and two dips. With the Ulf burger you can choose onion rings instead of fries.",
+          ),
+          ...menu,
+        },
+      ];
+    case "/grupper-og-selskap":
+      return [
+        {
+          id: "groups",
+          question: t(
+            "Hvordan får vi bord til hele gruppen?",
+            "Can our whole group sit together?",
+          ),
+          answer: t(
+            "Ring Spor 3 eller send oss en e-post med dato, klokkeslett og antall gjester. Vi sjekker bordene for den aktuelle kvelden. Avtal plassering med oss før dere bestiller flere separate bord.",
+            "Call or email Spor 3 with the date, time and number of guests. We’ll check the seating plan for that evening. Talk to us before making several separate bookings.",
+          ),
+          ...call,
+        },
+        {
+          id: "christmas",
+          question: t(
+            "Hvem kan vi spørre om julebord?",
+            "Who can we ask about Christmas dinner?",
+          ),
+          answer: t(
+            "Send en forespørsel direkte til Spor 3 med ønskede datoer og budsjett per person. Vi avklarer meny og plass med dere.",
+            "Send your preferred dates and budget per person directly to Spor 3 so we can discuss the menu and availability.",
+          ),
+          href: url("/julebord"),
+          link: t("Spør om julebord", "Ask about Christmas dinner"),
+        },
+      ];
+    case "/apningstider-og-kontakt":
+      return [
+        {
+          id: "train",
+          question: t(
+            "Hvilken stasjon skal jeg gå av på?",
+            "Which train station should I use?",
+          ),
+          answer: t(
+            "Gå av på Sandnes sentrum stasjon. Spor 3 ligger i Folkets Hus i Kirkegata 1, rett over gata. Kommer du med bil, er det parkeringshus ved stasjonen.",
+            "Get off at Sandnes sentrum station. Spor 3 is across the street in Folkets Hus at Kirkegata 1. If you’re driving, there is a car park by the station.",
+          ),
+          href: english ? stationInfo.en : stationInfo.nb,
+          link: t(
+            "Se stasjonen hos Bane NOR",
+            "Station information from Bane NOR",
+          ),
+        },
+        {
+          id: "bar",
+          question: t(
+            "Serverer dere mat hele åpningstiden?",
+            "Do you serve food whenever the pub is open?",
+          ),
+          answer:
+            t(
+              "Nei, kjøkkenet har egne åpningstider. ",
+              "No. The kitchen has its own hours. ",
+            ) + kitchenWeek(english),
+          ...menu,
+        },
+        {
+          id: "holidays",
+          question: t(
+            "Gjelder de vanlige tidene 17. mai?",
+            "Do regular hours apply on 17 May?",
+          ),
+          answer: t(
+            "Åpningstider og matservering på nasjonaldagen kan avvike fra en vanlig uke. Ta kontakt før du planlegger måltidet.",
+            "Opening hours and food service on Norway’s Constitution Day may differ. Contact us before planning your meal.",
+          ),
+          href: url("/17-mai"),
+          link: t("Spør om 17. mai", "Ask about 17 May"),
+        },
+      ];
+    default:
+      return [];
+  }
+}

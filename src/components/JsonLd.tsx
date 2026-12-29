@@ -1,14 +1,70 @@
-const jsonLd = {
+import { useNotices } from "./Notices";
+import { trailFor, useLanguage } from "@/language";
+import type { Question } from "@/data/questions";
+import { menuFor } from "@/data/menu";
+import {
+  addressPoint,
+  tripadvisor,
+  bookingUrl,
+  email,
+  hours,
+  mapUrl,
+  phone,
+  siteUrl,
+} from "@/data/place";
+
+function foodMenu(menuUrl: string, english: boolean) {
+  return {
+    "@type": "Menu",
+    "@id": menuUrl + "#menu",
+    url: menuUrl,
+    name: english ? "Spor 3 food menu" : "Matmeny på Spor 3",
+    inLanguage: english ? "en" : "nb",
+    hasMenuSection: menuFor(english).map(({ id, title, items }) => ({
+      "@type": "MenuSection",
+      name: title,
+      url: menuUrl + "#" + id,
+      hasMenuItem: items.map(
+        ({ id, name, description, price, largePrice }) => ({
+          "@type": "MenuItem",
+          url: menuUrl + "#" + id,
+          name,
+          description,
+          offers: largePrice
+            ? [
+                {
+                  "@type": "Offer",
+                  name: "100 g",
+                  price,
+                  priceCurrency: "NOK",
+                },
+                {
+                  "@type": "Offer",
+                  name: "160 g",
+                  price: largePrice,
+                  priceCurrency: "NOK",
+                },
+              ]
+            : { "@type": "Offer", price, priceCurrency: "NOK" },
+        }),
+      ),
+    })),
+  };
+}
+
+const restaurant = {
   "@context": "https://schema.org",
-  "@type": "BarOrPub",
+  "@type": ["Restaurant", "BarOrPub"],
+  "@id": siteUrl + "/#restaurant",
   name: "Spor 3 Sandnes",
   alternateName: "Spor 3",
-  description:
-    "En lun og folkelig bar i hjertet av Sandnes sentrum. Vi serverer gode drinker fra proffe bartendere og mat fra à la carte meny til moderate priser. Uteservering med varmeovner.",
-  url: "https://www.spor3sandnes.no",
-  telephone: "+4751536900",
-  email: "sanne.jakob@gmail.com",
-  image: "https://www.spor3sandnes.no/spor3.png",
+  url: siteUrl + "/",
+  telephone: phone,
+  email,
+  image: ["stue", "biff", "burger"].map(
+    (name) => siteUrl + "/images/" + name + ".jpg",
+  ),
+  logo: siteUrl + "/spor3.png",
   address: {
     "@type": "PostalAddress",
     streetAddress: "Kirkegata 1",
@@ -17,103 +73,83 @@ const jsonLd = {
     addressRegion: "Rogaland",
     addressCountry: "NO",
   },
-  geo: {
-    "@type": "GeoCoordinates",
-    latitude: 58.8498,
-    longitude: 5.7352,
-  },
-  openingHoursSpecification: [
-    {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday"],
-      opens: "17:00",
-      closes: "00:30",
-    },
-    {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: "Friday",
-      opens: "15:00",
-      closes: "00:30",
-    },
-    {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: "Saturday",
-      opens: "13:00",
-      closes: "00:30",
-    },
-    {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: "Sunday",
-      opens: "15:00",
-      closes: "00:30",
-    },
-  ],
-  servesCuisine: ["Bar mat", "À la carte", "Tapas"],
+  geo: { "@type": "GeoCoordinates", ...addressPoint },
+  hasMap: mapUrl,
+  openingHoursSpecification: hours.map(({ day, open, close }) => ({
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: "https://schema.org/" + day,
+    opens: open,
+    closes: close,
+  })),
+
   priceRange: "$$",
   currenciesAccepted: "NOK",
-  paymentAccepted: "Cash, Credit Card, Vipps",
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: "5",
-    reviewCount: "3",
-    bestRating: "5",
-  },
-  review: [
-    {
-      "@type": "Review",
-      reviewRating: {
-        "@type": "Rating",
-        ratingValue: "5",
-        bestRating: "5",
-      },
-      name: "Knallbra mat og drikke",
-      reviewBody:
-        "Veldig god biff og gode drinker! Hyggelig betjening! Kommer garantert tilbake hit!",
-    },
-    {
-      "@type": "Review",
-      reviewRating: {
-        "@type": "Rating",
-        ratingValue: "5",
-        bestRating: "5",
-      },
-      name: "Beste biffen i Rogaland",
-      reviewBody:
-        "Dette er definitivt favorittplassen når man skal ut å spise! Perfekt biff, service, atmosfære, drinker osv.",
-    },
-    {
-      "@type": "Review",
-      reviewRating: {
-        "@type": "Rating",
-        ratingValue: "5",
-        bestRating: "5",
-      },
-      name: "Veldig høy standard på drinkene",
-      reviewBody:
-        "Hyggelig atmosfære og god service. De har gode tapas rett og snacks som passer ypperlig sent på kvelden.",
-    },
-  ],
-  sameAs: ["https://www.facebook.com/SPOR3Sandnes/"],
-  hasMenu: "https://www.spor3sandnes.no/meny.pdf",
-  acceptsReservations: "True",
-  potentialAction: {
-    "@type": "ReserveAction",
-    target: {
-      "@type": "EntryPoint",
-      urlTemplate: "https://spor-3.resos.com/booking",
-    },
-    result: {
-      "@type": "Reservation",
-      name: "Book bord hos Spor 3 Sandnes",
-    },
-  },
+  sameAs: ["https://www.facebook.com/SPOR3Sandnes/", tripadvisor],
+  acceptsReservations: bookingUrl,
 };
 
-const JsonLd = () => (
-  <script
-    type="application/ld+json"
-    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-  />
-);
-
-export default JsonLd;
+export default function JsonLd({ questions }: { questions: Question[] }) {
+  const { notices } = useNotices();
+  const locale = useLanguage();
+  const { page, english, url } = locale;
+  if (!page) return null;
+  const pageUrl = siteUrl + url(page);
+  const menuUrl = siteUrl + url("/meny");
+  const hasMenu = page === "/meny" ? foodMenu(menuUrl, english) : menuUrl;
+  const subjectOf = {
+    "@type":
+      page === "/om-spor-3"
+        ? "AboutPage"
+        : page === "/apningstider-og-kontakt"
+          ? "ContactPage"
+          : "WebPage",
+    "@id": pageUrl + "#webpage",
+    url: pageUrl,
+    inLanguage: english ? "en" : "nb",
+    about: { "@id": restaurant["@id"] },
+    breadcrumb:
+      page === "/"
+        ? undefined
+        : {
+            "@type": "BreadcrumbList",
+            itemListElement: trailFor(locale).map(({ name, href }, i) => ({
+              "@type": "ListItem",
+              position: i + 1,
+              name,
+              item: siteUrl + href,
+            })),
+          },
+    hasPart: questions.length
+      ? questions.map(({ id, question, answer }) => ({
+          "@type": "Question",
+          "@id": pageUrl + "#" + id,
+          name: question,
+          acceptedAnswer: { "@type": "Answer", text: answer },
+        }))
+      : undefined,
+  };
+  const servesCuisine = english
+    ? ["Pub food", "Steak", "Burgers", "Pizza"]
+    : ["Pubmat", "Biff", "Burger", "Pizza"];
+  const json = JSON.stringify({
+    ...restaurant,
+    specialOpeningHoursSpecification: notices.exceptions.length
+      ? notices.exceptions.map(({ date, open, close }) => ({
+          "@type": "OpeningHoursSpecification",
+          validFrom: date,
+          validThrough: date,
+          opens: open ?? "00:00",
+          closes: close ?? "00:00",
+        }))
+      : undefined,
+    servesCuisine,
+    hasMenu,
+    subjectOf,
+  }).replace(/</g, "\\u003c");
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: json }}
+    />
+  );
+}

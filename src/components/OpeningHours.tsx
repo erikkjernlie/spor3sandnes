@@ -1,84 +1,220 @@
-import { Clock, Facebook } from "lucide-react";
-
-const barHours = [
-  { day: "Man-Tors", time: "17.00-00.30" },
-  { day: "Fredag", time: "15.00-00.30" },
-  { day: "Lørdag", time: "13.00-00.30" },
-  { day: "Søndag", time: "15.00-00.30" },
-];
-
-const kitchenHours = [
-  { day: "Man-Tirs", time: "Stengt" },
-  { day: "Ons-Tors", time: "17.00-21.00" },
-  { day: "Fre-Søn", time: "15.00-21.00" },
-];
-
-const HoursCard = ({
-  title,
+import { useLanguage } from "@/language";
+import { useNotices } from "./Notices";
+import { ArrowUpRight, ChefHat, Clock3, MapPin, Phone } from "lucide-react";
+import {
   hours,
-}: {
-  title: string;
-  hours: { day: string; time: string }[];
-}) => (
-  <div className="card p-6 md:p-8">
-    <div className="flex items-center justify-center gap-3 mb-6">
-      <Clock className="w-5 h-5 text-pub-gold" aria-hidden="true" />
-      <h3 className="text-xl md:text-2xl font-serif font-semibold text-pub-gold tracking-wide">
-        {title}
-      </h3>
-    </div>
-    <dl className="space-y-3">
-      {hours.map((h) => (
-        <div key={h.day} className="flex justify-between items-center">
-          <dt className="text-pub-warm/70">{h.day}</dt>
-          <dd
-            className={`font-semibold ${
-              h.time === "Stengt" ? "text-red-400/80" : "text-pub-gold"
-            }`}
-          >
-            {h.time}
-          </dd>
-        </div>
-      ))}
-    </dl>
-  </div>
-);
+  kitchenClose,
+  dateLabel,
+  mapUrl,
+  phone,
+  email,
+} from "@/data/place";
 
-const OpeningHours = () => {
+const format = (time: string) => time.replace(":", ".");
+const range = (from: string, to: string) => format(from) + "–" + format(to);
+
+export function VisitBar() {
+  const { english, t } = useLanguage();
+  const { clock, notices } = useNotices();
+  const day = clock?.today;
+  const next = clock?.nextKitchen;
+  function kitchenLabel() {
+    if (!clock) return t("Se kjøkkentider", "Kitchen hours");
+    if (clock.lateKitchen)
+      return t("Til kl. ", "Until ") + format(clock.yesterday.kitchenClose);
+    if (day.kitchen && !next) return range(day.kitchen, day.kitchenClose);
+    if (
+      !next ||
+      notices.exceptions.some((row) => row.date === clock.date && !row.kitchen)
+    )
+      return t("Stengt i dag", "Closed today");
+    const when = notices.exceptions.some(
+      (row) => row.date > clock.date && row.date <= next.date,
+    )
+      ? dateLabel(next.date, english)
+      : t(next.label.toLowerCase(), next.day);
+    return english
+      ? "Opens " + when + " at " + next.kitchen
+      : "Åpner " + when + " kl. " + format(next.kitchen);
+  }
+  function hoursLabel() {
+    if (!clock) return t("Se alle tider", "All hours");
+    if (clock.pastMidnight)
+      return t("Til kl. ", "Until ") + format(clock.yesterday.close);
+    return day.open
+      ? range(day.open, day.close)
+      : t("Stengt i dag", "Closed today");
+  }
   return (
-    <section
-      id="apningstider"
-      className="py-20 md:py-28 bg-pub-dark"
-      aria-label="Åpningstider for Spor 3 Sandnes"
-    >
-      <div className="max-w-5xl mx-auto px-4 sm:px-6">
-        <h2 className="section-title">Åpningstider</h2>
+    <div className="visit-bar">
+      <div className="wrap visit-items">
+        <a href={mapUrl}>
+          <MapPin />
+          <span>
+            <strong>{t("Her finner du oss", "Find us")}</strong>Kirkegata 1,
+            Sandnes
+          </span>
+        </a>
+        <a href="#apningstider">
+          <Clock3 />
+          <span>
+            <strong>
+              {clock?.open
+                ? t("Åpent nå", "Open now")
+                : t("Åpningstider i dag", "Today’s hours")}
+            </strong>
+            {hoursLabel()}
+          </span>
+        </a>
+        <a href="#apningstider">
+          <ChefHat />
+          <span>
+            <strong>{t("Kjøkkenet", "Kitchen")}</strong>
+            {kitchenLabel()}
+          </span>
+        </a>
+        <a href={"tel:" + phone}>
+          <Phone />
+          <span>
+            <strong>{t("Ring oss", "Call us")}</strong>
+            {english && "+47 "}51 53 69 00
+          </span>
+        </a>
+      </div>
+    </div>
+  );
+}
 
-        <div className="grid md:grid-cols-2 gap-6 md:gap-8 max-w-3xl mx-auto">
-          <HoursCard title="Bar" hours={barHours} />
-          <HoursCard title="Kjøkken" hours={kitchenHours} />
+export default function OpeningHours() {
+  const { english, page, url, t } = useLanguage();
+  const { clock, notices } = useNotices();
+  const special = notices.exceptions.filter(
+    (row) => clock && row.date >= clock.date,
+  );
+  return (
+    <section id="apningstider" className="visit-section">
+      <div className="wrap pair">
+        <div>
+          <h2>{english ? "Opening hours" : "Åpningstider"}</h2>
+          {special.length > 0 && (
+            <table className="week special-week">
+              <caption>
+                {t("Avvikende åpningstider", "Special opening hours")}
+              </caption>
+              <thead>
+                <tr>
+                  <th>{t("Dato", "Date")}</th>
+                  <th>Gastropub</th>
+                  <th>{t("Kjøkken", "Kitchen")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {special.map((row) => (
+                  <tr
+                    key={row.date}
+                    aria-current={clock?.date === row.date ? "date" : undefined}
+                  >
+                    <th scope="row">{dateLabel(row.date, english)}</th>
+                    <td>
+                      {row.open
+                        ? range(row.open, row.close)
+                        : t("Stengt", "Closed")}
+                    </td>
+                    <td>
+                      {row.kitchen
+                        ? range(row.kitchen, row.kitchenClose)
+                        : t("Stengt", "Closed")}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          <table className="week">
+            {special.length > 0 && (
+              <caption>
+                {t("Vanlige åpningstider", "Regular opening hours")}
+              </caption>
+            )}
+            <thead>
+              <tr>
+                <th>{english ? "Day" : "Dag"}</th>
+                <th>Gastropub</th>
+                <th>{english ? "Kitchen" : "Kjøkken"}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {hours.map((row) => (
+                <tr
+                  key={row.day}
+                  aria-current={
+                    clock?.today.day === row.day &&
+                    !special.some((s) => s.date === clock.date)
+                      ? "date"
+                      : undefined
+                  }
+                >
+                  <th scope="row">{english ? row.day : row.label}</th>
+                  <td>{range(row.open, row.close)}</td>
+                  <td>
+                    {row.kitchen
+                      ? range(row.kitchen, kitchenClose)
+                      : english
+                        ? "Closed"
+                        : "Stengt"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!special.length && (
+            <p className="exceptions">
+              {english
+                ? "Holiday hours may vary."
+                : "Helligdager kan ha andre åpningstider."}{" "}
+              <a href="https://www.facebook.com/SPOR3Sandnes/">
+                {english
+                  ? "Check Facebook for updates"
+                  : "Se oppdateringer på Facebook"}
+              </a>
+              .
+            </p>
+          )}
         </div>
-
-        <div className="text-center mt-10">
-          <a
-            href="https://www.facebook.com/SPOR3Sandnes/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-3 text-pub-gold/80 hover:text-pub-gold transition-colors group"
-            aria-label="Besøk Spor 3 Sandnes på Facebook"
-          >
-            <Facebook
-              className="w-5 h-5 group-hover:scale-110 transition-transform"
-              aria-hidden="true"
-            />
-            <span className="text-sm md:text-base">
-              Se vår Facebook-side for oppdateringer og nyheter
-            </span>
-          </a>
+        <div id="kontakt">
+          <h2>{english ? "Find us" : "Finn oss"}</h2>
+          <p>
+            {english
+              ? "Look for the large windows facing St. Olavs gate in Folkets Hus, opposite Sandnes sentrum station."
+              : "Vi holder til i Folkets Hus, rett over gata for Sandnes sentrum stasjon. Se etter de store vinduene mot St. Olavs gate."}
+          </p>
+          <address>
+            <a href={mapUrl}>
+              <MapPin />
+              Kirkegata 1, 4307 Sandnes <ArrowUpRight size={16} />
+            </a>
+            <a href={"tel:" + phone}>
+              <Phone />
+              {english && "+47 "}51 53 69 00
+            </a>
+            <a href={"mailto:" + email}>{email}</a>
+          </address>
+          {page !== "/grupper-og-selskap" && (
+            <>
+              <h3>{english ? "Coming with a group?" : "Er dere mange?"}</h3>
+              <p>
+                {t(
+                  "Ring oss med dato og antall gjester, så ser vi om vi har plass til hele gjengen.",
+                  "Call us with your preferred date, time and party size so we can check availability.",
+                )}{" "}
+                <a href={url("/grupper-og-selskap")}>
+                  {t("Mer om grupper og selskap", "More about group bookings")}
+                </a>
+              </p>
+            </>
+          )}
         </div>
       </div>
     </section>
   );
-};
-
-export default OpeningHours;
+}
