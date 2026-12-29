@@ -100,13 +100,13 @@ export default function Consent() {
             </p>
           </details>
           <div>
-            <button type="button" onClick={() => choose(false)}>
-              {t("Avslå", "Decline")}
-            </button>
             <button type="button" onClick={() => choose(true)}>
               {allowed
                 ? t("Behold samtykke", "Keep consent")
                 : t("Godta", "Accept")}
+            </button>
+            <button type="button" onClick={() => choose(false)}>
+              {t("Avslå", "Decline")}
             </button>
           </div>
         </aside>
