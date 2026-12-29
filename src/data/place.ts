@@ -97,6 +97,17 @@ export function schedule(date: string, exceptions: Exception[] = []) {
   };
 }
 
+// Start from the local calendar date, including today if it is Sunday.
+export function upcomingSundays(date: string, exceptions: Exception[]) {
+  const first = new Date(date + "T12:00:00Z");
+  const untilSunday = (7 - first.getUTCDay()) % 7;
+  return [0, 7, 14].map((days) => {
+    const sunday = new Date(first);
+    sunday.setUTCDate(first.getUTCDate() + untilSunday + days);
+    return schedule(sunday.toISOString().slice(0, 10), exceptions);
+  });
+}
+
 export function osloTime(now: Date, exceptions: Exception[] = []) {
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Europe/Oslo",

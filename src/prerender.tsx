@@ -2,6 +2,7 @@ import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { StaticRouter } from "react-router-dom";
 import App from "./App";
 import { siteUrl } from "./data/place";
+import { steak, bbqBurger, ulfBurger } from "./data/menu";
 
 import {
   englishPaths,
@@ -22,7 +23,7 @@ const norwegianPages: Page[] = [
     path: "/",
     title: "Restaurant i Sandnes sentrum | Spor 3 Gastropub",
     description:
-      "Spis middag hos Spor 3 i Kirkegata 1 i Sandnes sentrum. Se menyen med marinert indrefilet, burgere og pubmat, finn kjøkkentider og bestill bord.",
+      "Rett over gata fra Sandnes sentrum stasjon finner du Spor 3 i Kirkegata 1. Se meny med priser, sjekk kjøkkentider og bestill bord til biff eller burger.",
   },
   {
     path: "/meny",
@@ -34,16 +35,21 @@ const norwegianPages: Page[] = [
   {
     path: "/biff",
     title: "Biff i Sandnes – marinert indrefilet | Spor 3",
-    description:
-      "Marinert indrefilet er signaturretten på Spor 3. Se porsjoner, tilbehør og priser, og bestill bord ved Sandnes sentrum stasjon.",
+    description: `Spis marinert indrefilet fra ${steak.price} kr på Spor 3 ved Sandnes sentrum stasjon. Fries og valgfri saus følger med. Se porsjoner og bestill bord.`,
     image: "biff",
   },
   {
     path: "/burger",
     title: "Burger i Sandnes – Ulf-burger og BBQ Cheeseburger | Spor 3",
-    description:
-      "Hva skiller en Ulf-burger fra en BBQ Cheeseburger spesial? Finn din favoritt hos Spor 3 i Sandnes sentrum og bestill bord.",
+    description: `Ulf-burger med jalapeños til ${ulfBurger.price} kr eller BBQ Cheeseburger spesial til ${bbqBurger.price} kr? Sammenlign tilbehør og allergener hos Spor 3 i Sandnes sentrum.`,
     image: "burger",
+  },
+  {
+    path: "/sondagsmiddag",
+    title: "Søndagsmiddag i Sandnes sentrum | Spor 3",
+    description:
+      "Planlegg søndagsmiddag ved Sandnes sentrum stasjon. Sjekk kjøkkentider for de neste søndagene, se retter og priser og bestill bord hos Spor 3.",
+    image: "biff",
   },
   {
     path: "/anmeldelser",
@@ -99,11 +105,15 @@ const englishCopy: Record<PagePath, [title: string, description?: string]> = {
   ],
   "/biff": [
     "Steak in Sandnes | Spor 3",
-    "Discover our marinated beef fillet. Compare portions, sides and prices and reserve a table by Sandnes sentrum station.",
+    `Order marinated beef fillet from ${steak.price} kr with fries and your choice of sauce. Compare portions and book a table by Sandnes sentrum station.`,
   ],
   "/burger": [
     "Burgers in Sandnes | Spor 3",
-    "Choose between the Ulf burger with chilli mayo and jalapeños and our BBQ Cheeseburger Special. See ingredients, prices and sides.",
+    `Try the Ulf burger with chilli mayo for ${ulfBurger.price} kr or the BBQ Cheeseburger Special for ${bbqBurger.price} kr in central Sandnes. Compare sides and allergens.`,
+  ],
+  "/sondagsmiddag": [
+    "Sunday dinner in central Sandnes | Spor 3",
+    "Plan Sunday dinner across from Sandnes sentrum station. Check kitchen hours for the next few Sundays, compare menu prices and book a table at Spor 3.",
   ],
   "/om-spor-3": [
     "About Spor 3 | Family gastropub in Sandnes",

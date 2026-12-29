@@ -6,6 +6,7 @@ export const englishPaths = {
   "/meny": "/en/menu",
   "/biff": "/en/steak",
   "/burger": "/en/burgers",
+  "/sondagsmiddag": "/en/sunday-dinner",
   "/om-spor-3": "/en/about",
   "/anmeldelser": "/en/reviews",
   "/apningstider-og-kontakt": "/en/opening-hours-and-contact",
@@ -40,6 +41,7 @@ export function trailFor({ page, url, t }: ReturnType<typeof resolvePage>) {
     "/meny": t("Meny", "Menu"),
     "/biff": t("Biff", "Steak"),
     "/burger": t("Burger", "Burgers"),
+    "/sondagsmiddag": t("Søndagsmiddag", "Sunday dinner"),
     "/om-spor-3": t("Om Spor 3", "About Spor 3"),
     "/anmeldelser": t("Anmeldelser", "Reviews"),
     "/apningstider-og-kontakt": t(

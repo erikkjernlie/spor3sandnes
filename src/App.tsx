@@ -23,6 +23,7 @@ import { localizeItem, steak, bbqBurger, ulfBurger } from "@/data/menu";
 import "./experience.css";
 import Intro from "@/components/Intro";
 import { Groups, Terrace, Events, Christmas, May } from "@/pages/Visit";
+import SundayDinner from "@/pages/SundayDinner";
 
 export function House({ full = false }: { full?: boolean }) {
   const { t, url } = useLanguage();
@@ -101,13 +102,19 @@ function FoodStory({ burger = false }: { burger?: boolean }) {
         <p>
           {burger
             ? t(
-                `Ulf-burger med jalapeños til ${ulfBurger.price} kr eller BBQ Cheeseburger spesial til ${bbqBurger.price} kr. Begge serveres med fries og to dipper.`,
-                `Choose the Ulf burger with jalapeños for ${ulfBurger.price} kr or the BBQ Cheeseburger Special for ${bbqBurger.price} kr. Both come with fries and two dips.`,
+                `Rett over gata fra Sandnes sentrum stasjon serverer vi Ulf-burger med jalapeños til ${ulfBurger.price} kr og BBQ Cheeseburger spesial til ${bbqBurger.price} kr.`,
+                `Just across from Sandnes sentrum station, we serve the Ulf burger with jalapeños for ${ulfBurger.price} kr and the BBQ Cheeseburger Special for ${bbqBurger.price} kr.`,
               )
             : t(
-                `Marinert indrefilet med fries og valgfri saus. Velg 100 g til ${steak.price} kr eller 160 g til ${steak.largePrice} kr.`,
-                `Marinated beef fillet with fries and your choice of sauce. Choose 100 g for ${steak.price} kr or 160 g for ${steak.largePrice} kr.`,
+                `På Spor 3 ved Sandnes sentrum stasjon får du marinert indrefilet av okse med fries og valgfri saus. Velg 100 g til ${steak.price} kr eller 160 g til ${steak.largePrice} kr.`,
+                `At Spor 3 by Sandnes sentrum station, we serve marinated beef fillet with fries and your choice of sauce. Choose 100 g for ${steak.price} kr or 160 g for ${steak.largePrice} kr.`,
               )}
+        </p>
+        <p>
+          <a href="#retter">
+            {t("Priser og allergener", "Prices and allergens")}
+          </a>{" "}
+          · <a href="#apningstider">{t("Kjøkkentider", "Kitchen hours")}</a>
         </p>
       </Intro>
       <section className="wrap pair story">
@@ -128,18 +135,32 @@ function FoodStory({ burger = false }: { burger?: boolean }) {
               )}
             </p>
           ) : (
-            <p>
-              {t(
-                "Jakob Sanne har finjustert marinaden i over 30 år. Oppskriften holder han for seg selv og kjøkkenet. Biffen serverer vi i to størrelser, med sprø fries og saus etter eget valg. Spør du Jakob, velger han peppersausen.",
-                "Jakob Sanne has spent over 30 years refining his marinade. Only Jakob and the kitchen team know the recipe. Choose from two sizes of steak, served with crispy fries and your choice of sauce. Jakob’s favourite is the pepper sauce.",
-              )}
-            </p>
+            <>
+              <p>
+                {t(
+                  "Jakob Sanne har finjustert marinaden i over 30 år. Oppskriften holder han for seg selv og kjøkkenet. Spør du Jakob hvilken saus som passer til biffen, velger han den hjemmelagde peppersausen.",
+                  "Jakob Sanne has spent over 30 years refining his marinade. Only Jakob and the kitchen team know the recipe. Ask Jakob what goes best with the steak and he’ll recommend the homemade pepper sauce.",
+                )}
+              </p>
+              <p>
+                {t(
+                  "Under 100-ugå ga Sandnesposten terningkast seks til den grillede indrefileten vår. Avisen trakk særlig frem det møre kjøttet og peppersausen.",
+                  "During the 100-ugå food festival, local newspaper Sandnesposten gave our grilled beef fillet six out of six, praising the tender meat and pepper sauce.",
+                )}
+              </p>
+            </>
           )}
-          <a className="line-link" href={url("/om-spor-3")}>
-            {t("Historien om Spor 3", "Our story")} <ArrowRight />
+          <a
+            className="line-link"
+            href={burger ? url("/om-spor-3") : url("/anmeldelser") + "#sekser"}
+          >
+            {burger
+              ? t("Historien om Spor 3", "Our story")
+              : t("Les om terningkastet", "Read about the review")}{" "}
+            <ArrowRight />
           </a>
         </div>
-        <div>
+        <div id="retter">
           {items.map((item) => (
             <div className="item" key={item.name}>
               <h3>{item.name}</h3>
@@ -243,6 +264,7 @@ function Site({ home }: Layout) {
             }
           />
           <Route path={url("/grupper-og-selskap")} element={<Groups />} />
+          <Route path={url("/sondagsmiddag")} element={<SundayDinner />} />
           <Route path={url("/uteservering")} element={<Terrace />} />
           <Route path={url("/arrangementer")} element={<Events />} />
           <Route path={url("/julebord")} element={<Christmas />} />

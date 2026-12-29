@@ -8,6 +8,10 @@
     linear-gradient(90deg, #100e0beb, #100e0b99 48%, #100e0b22),
     linear-gradient(#090705df, transparent);
 }
+.intro > img[src="/images/biff.webp"],
+.intro > img[src="/images/biff-mork.webp"] {
+  object-position: 15% center;
+}
 .feature > img {
   width: 100%;
   aspect-ratio: 1.18;

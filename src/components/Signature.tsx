@@ -10,13 +10,13 @@ export default function Signature() {
       item: localizeItem(steak, english),
       image: "biff",
       url: url("/biff"),
-      label: t("Om indrefileten", "About the steak"),
+      label: t("Biffpriser og tilbehør", "Steak prices and sides"),
     },
     {
       item: localizeItem(bbqBurger, english),
       image: "burger",
       url: url("/burger"),
-      label: t("Se burgerne", "Explore our burgers"),
+      label: t("Sammenlign burgerne", "Compare our burgers"),
     },
     {
       item: localizeItem(nachos, english),
