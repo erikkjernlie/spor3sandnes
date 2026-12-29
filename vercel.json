@@ -1,24 +1,58 @@
 {
+  "buildCommand": "npm run build",
+  "cleanUrls": true,
+  "trailingSlash": false,
   "redirects": [
     {
       "source": "/booking",
       "destination": "https://spor-3.resos.com/booking",
       "permanent": false
+    },
+    {
+      "source": "/api/menu",
+      "destination": "/meny.pdf",
+      "permanent": false
     }
   ],
   "headers": [
     {
-      "source": "/api/(.*)",
+      "source": "/api/admin",
       "headers": [
-        { "key": "Cache-Control", "value": "private, no-cache, no-store, must-revalidate" },
-        { "key": "CDN-Cache-Control", "value": "no-store" },
-        { "key": "Vercel-CDN-Cache-Control", "value": "no-store" }
+        {
+          "key": "Cache-Control",
+          "value": "private, no-cache, no-store, must-revalidate"
+        },
+        {
+          "key": "CDN-Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/meny.pdf",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/admin",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'none'; form-action 'self'; base-uri 'self'"
+        }
       ]
     }
-  ],
-  "rewrites": [
-    { "source": "/api/menu", "destination": "/api/menu" },
-    { "source": "/api/upload", "destination": "/api/upload" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }

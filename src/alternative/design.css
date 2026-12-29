@@ -1,0 +1,393 @@
+@font-face {
+  font-family: "DM Serif";
+  src: url(./display-italic.woff2) format("woff2");
+  font-style: italic;
+  font-display: swap;
+}
+:root {
+  --ink: #112f27;
+  --cream: #fff8e8;
+  --paper: #fbf6ea;
+  --brass: #f0c482;
+  --claret: #6b2b28;
+  --rail: clamp(84px, 6.9vw, 110px);
+}
+.mast,
+.mast.compact,
+.mast.expanded {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 0 #112f2726;
+}
+.mast-inner {
+  width: 90%;
+  max-width: 1570px;
+  height: var(--rail);
+  border: none;
+}
+.mast .brand {
+  width: calc(var(--rail) - 12px);
+}
+.mast.compact .brand {
+  width: 62px;
+}
+.mast .brand img {
+  filter: url(#gold-ink) brightness(0.21) sepia(1) hue-rotate(105deg)
+    saturate(1.75);
+}
+.mast nav a:hover,
+.mast [aria-current] {
+  color: var(--claret);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 7px;
+}
+.action,
+.mast .action {
+  border-radius: 100px;
+  font-size: 16px;
+}
+.mast .action,
+.chef .action,
+.story .action {
+  color: var(--paper);
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  padding-inline: 26px;
+  min-height: 48px;
+}
+.mast .action:hover,
+.chef .action:hover,
+.story .action:hover {
+  background: var(--claret);
+  color: var(--cream);
+  border-color: var(--claret);
+}
+main {
+  padding-top: var(--rail);
+}
+.station {
+  display: grid;
+  grid-template-columns: 48% 52%;
+  min-height: clamp(560px, calc(87svh - var(--rail)), 850px);
+  color: var(--cream);
+  background: #0f2e26;
+}
+.welcome {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(36px, 4.1vw, 88px) 4%;
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 53% 43%, #214638 0%, transparent 79%);
+}
+.welcome:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.09;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 150 150' width='150' height='150' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h150v150H0z'/%3E%3C/svg%3E");
+}
+.locomotive {
+  width: clamp(150px, 13vw, 228px);
+  filter: brightness(1.32) saturate(0.72);
+  margin-bottom: clamp(17px, 1.6vw, 32px);
+}
+.station h1 {
+  font: 400 clamp(75px, 7.55vw, 135px)/0.96 var(--serif);
+  letter-spacing: -0.045em;
+}
+.station h1 em {
+  font-weight: 400;
+  color: #f3cc92;
+}
+.welcome p {
+  font: 400 clamp(16px, 1.29vw, 22px)/1.55 var(--sans);
+  margin-top: clamp(20px, 1.9vw, 36px);
+  color: #f7f2e7;
+}
+.welcome .actions {
+  justify-content: center;
+  margin-top: clamp(24px, 2.45vw, 42px);
+}
+.welcome .action {
+  min-height: 52px;
+  padding-inline: 27px;
+}
+.welcome .action.ghost {
+  background: transparent;
+  border-color: #fbf6eab0;
+}
+.welcome .action.ghost:hover {
+  background: var(--paper);
+}
+.welcome .hero-scores {
+  margin-top: clamp(26px, 2.3vw, 40px);
+  font-size: 14px;
+}
+.plate {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  background: #231412;
+}
+.plate > img {
+  object-position: 50% 57%;
+}
+.plate-caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 80px 5% 4.7%;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: linear-gradient(transparent, #0d0906bd);
+}
+.plate-caption a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-right: auto;
+  font: 400 clamp(22px, 1.9vw, 36px)/1.1 var(--serif);
+}
+.plate-caption a:hover {
+  color: var(--brass);
+}
+.plate-caption button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid #fff9;
+  border-radius: 50%;
+  background: #150d0880;
+}
+.plate-caption button:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+.plate-caption button svg {
+  width: 20px;
+}
+.visit-bar {
+  background: var(--paper);
+  box-shadow: 0 1px 0 #112f272d;
+}
+.visit-items {
+  padding-block: clamp(27px, 2.6vw, 50px);
+}
+.visit-items a,
+.visit-items strong {
+  color: var(--ink);
+}
+.visit-items a,
+.visit-items a:nth-child(n + 2) {
+  border-color: #12312733;
+}
+.visit-items svg,
+.visit-items a:hover strong {
+  color: var(--claret);
+}
+.visit-items strong {
+  font: 400 clamp(21px, 1.72vw, 29px)/1.2 var(--serif);
+}
+.coverage {
+  background: #542323;
+}
+.intro {
+  padding-block: clamp(84px, 9vw, 148px);
+}
+.intro::after {
+  background: linear-gradient(90deg, #0a221ee8, transparent 130%);
+}
+.intro:has(img[src$="stue.webp"]) {
+  text-align: center;
+}
+.intro:has(img[src$="stue.webp"]) .kicker {
+  justify-content: center;
+}
+.intro:has(img[src$="stue.webp"]) .kicker:before {
+  display: none;
+}
+.intro:has(img[src$="stue.webp"])::after {
+  background: #112f2799;
+}
+.intro:has(img[src$="burger.webp"]),
+.intro:has(img[src$="biff-mork.webp"]) {
+  background: var(--claret);
+}
+.intro:has(img[src$="biff-mork.webp"]):has(.wrap p:last-child:not(.kicker)) {
+  background: var(--ink);
+}
+.intro:has(img[src$="burger.webp"]) img,
+.intro:has(img[src$="biff-mork.webp"]) img {
+  width: 49%;
+  left: auto;
+}
+.intro:has(img[src$="biff-mork.webp"]) img {
+  object-position: 20% center;
+}
+.intro:has(img[src$="burger.webp"])::after,
+.intro:has(img[src$="biff-mork.webp"])::after {
+  display: none;
+}
+.intro:has(img[src$="burger.webp"]) h1,
+.intro:has(img[src$="biff-mork.webp"]) h1 {
+  max-width: 47%;
+  font-size: clamp(48px, 5.75vw, 98px);
+}
+@media (max-width: 1090px) {
+  .welcome .action {
+    font-size: 15px;
+    padding-inline: 20px;
+  }
+  .welcome p {
+    max-width: 36ch;
+    text-wrap: balance;
+  }
+  .welcome p br {
+    display: none;
+  }
+  .mast .action {
+    padding-inline: 17px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 880px) {
+  :root {
+    --rail: 76px;
+  }
+  .mast .brand,
+  .mast.compact .brand {
+    width: 60px;
+  }
+  .mast .action {
+    min-height: 42px;
+    font-size: 14px;
+  }
+  .station {
+    grid-template-columns: 51% 49%;
+    min-height: 520px;
+  }
+  .welcome .actions {
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+  .welcome .action {
+    padding-inline: 14px;
+    gap: 8px;
+    font-size: 14px;
+    min-height: 46px;
+  }
+  .station h1 {
+    font-size: 8.6vw;
+  }
+  .plate-caption a {
+    font-size: 21px;
+  }
+  .plate-caption button {
+    width: 40px;
+    height: 40px;
+  }
+  .hero-scores {
+    gap: 8px;
+  }
+}
+@media (max-width: 680px) {
+  :root {
+    --rail: 69px;
+  }
+  .mast-inner {
+    height: var(--rail);
+  }
+  .mast .brand,
+  .mast.compact .brand {
+    width: 55px;
+  }
+  .mast .action {
+    font-size: 14px;
+    min-height: 39px;
+    padding-inline: 16px;
+  }
+  .station {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .plate {
+    height: clamp(218px, 34svh, 370px);
+  }
+  .plate > img {
+    object-position: 50% 60%;
+  }
+  .plate-caption {
+    padding: 50px 5% 16px;
+    gap: 9px;
+  }
+  .plate-caption a {
+    font-size: 20px;
+  }
+  .welcome {
+    padding: 31px 5% 34px;
+  }
+  .locomotive {
+    width: 126px;
+    margin-bottom: 12px;
+  }
+  .station h1 {
+    font-size: clamp(55px, 14.6vw, 78px);
+  }
+  .welcome p {
+    font-size: 16px;
+    margin-top: 17px;
+    max-width: 34ch;
+    text-wrap: balance;
+  }
+  .welcome .actions,
+  .welcome .hero-scores {
+    margin-top: 21px;
+  }
+  .welcome .hero-scores {
+    font-size: 13px;
+  }
+  .visit-items strong {
+    font-size: 17px;
+  }
+  .intro:has(img[src$="burger.webp"]),
+  .intro:has(img[src$="biff-mork.webp"]) {
+    padding: 0 0 38px;
+  }
+  .intro:has(img[src$="burger.webp"]) img,
+  .intro:has(img[src$="biff-mork.webp"]) img {
+    position: static;
+    width: 100%;
+    height: 200px;
+    margin-bottom: 34px;
+  }
+  .intro:has(img[src$="burger.webp"]) h1,
+  .intro:has(img[src$="biff-mork.webp"]) h1 {
+    max-width: none;
+    font-size: 47px;
+  }
+}
+@media (max-width: 362px) {
+  .welcome .action {
+    padding-inline: 11px;
+    gap: 6px;
+  }
+  .welcome .hero-scores {
+    gap: 8px;
+  }
+  .plate-caption a {
+    font-size: 18px;
+  }
+}
+
+.chef-picture {
+  border-radius: 48% 48% 3px 3px/37% 37% 3px 3px;
+}

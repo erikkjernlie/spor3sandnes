@@ -1,0 +1,77 @@
+.intro .wrap > p:not(.kicker) {
+  max-width: 54ch;
+  margin-top: 22px;
+  text-wrap: pretty;
+}
+.intro:has(.actions)::after {
+  background:
+    linear-gradient(90deg, #100e0beb, #100e0b99 48%, #100e0b22),
+    linear-gradient(#090705df, transparent);
+}
+.feature > img {
+  width: 100%;
+  aspect-ratio: 1.18;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.feature > img[src*="biff"] {
+  object-position: 12%;
+}
+.feature .line-link {
+  margin-top: 12px;
+}
+.feature p a,
+.house p a,
+.visit-section p a,
+.intro p:not(.kicker) a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.price-list {
+  background: #efe5d1;
+  padding: clamp(24px, 4vw, 64px);
+  border-radius: 5px;
+}
+.price-list h3 {
+  margin-bottom: 22px;
+}
+.price-list a {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding-block: 16px;
+  border-top: 1px solid #162f293d;
+}
+.price-list a:hover {
+  text-decoration: underline;
+}
+.price-list span {
+  font-weight: 650;
+  white-space: nowrap;
+}
+@media (max-width: 880px) {
+  .feature > img {
+    aspect-ratio: 1.7;
+  }
+  .intro:has(.actions)::after {
+    background:
+      linear-gradient(95deg, #100e0bda, #100e0b80),
+      linear-gradient(#090705aa, transparent);
+  }
+}
+@media (max-width: 680px) {
+  .intro .actions {
+    gap: 10px;
+  }
+  .intro .action {
+    padding-inline: 14px;
+    font-size: 15px;
+    gap: 8px;
+  }
+}
+@media (max-width: 370px) {
+  .intro .action {
+    width: 100%;
+  }
+}

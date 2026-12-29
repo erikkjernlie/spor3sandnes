@@ -1,130 +1,220 @@
-import { useState, useEffect } from "react";
-import { Menu, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  ChevronDown,
+  CalendarDays,
+  Menu,
+  X,
+  MapPin,
+  Phone,
+} from "lucide-react";
+import { englishPaths, useLanguage, type PagePath } from "@/language";
+import { bookingUrl, mapUrl, phone } from "@/data/place";
 
-const MENU_URL = "/api/menu";
-const BOOKING_URL = "https://spor-3.resos.com/booking";
+export const visits: [PagePath, string, string][] = [
+  ["/grupper-og-selskap", "Grupper og selskap", "Groups and celebrations"],
+  ["/uteservering", "Uteservering", "Outdoor dining"],
+  ["/arrangementer", "Temakvelder", "Food events"],
+  ["/julebord", "Julebord", "Christmas dinner"],
+  ["/17-mai", "17. mai", "17 May"],
+];
 
-const Navigation = () => {
+export function LanguageSwitch() {
+  const { page, english } = useLanguage();
+  const [hash, setHash] = useState("");
+  useEffect(() => {
+    const update = () => setHash(window.location.hash);
+    update();
+    window.addEventListener("hashchange", update);
+    return () => window.removeEventListener("hashchange", update);
+  }, []);
+  if (!page) return null;
+  const target = english ? page : englishPaths[page];
+  return (
+    <a
+      className="language"
+      href={target + hash}
+      hrefLang={english ? "nb" : "en"}
+      aria-label={english ? "Bytt til norsk" : "Switch to English"}
+      lang={english ? "nb" : "en"}
+    >
+      <span className={!english ? "active" : ""}>NO</span>
+      <span aria-hidden="true">/</span>
+      <span className={english ? "active" : ""}>EN</span>
+    </a>
+  );
+}
+
+export function Brand() {
+  const { url, english } = useLanguage();
+  return (
+    <a
+      className="brand"
+      href={url("/")}
+      aria-label={
+        english ? "Spor 3 Sandnes – home" : "Spor 3 Sandnes – forsiden"
+      }
+    >
+      <img src="/images/brand.webp" alt="Spor 3" width="256" height="254" />
+    </a>
+  );
+}
+
+export function Booking({ outline = false }: { outline?: boolean }) {
+  const { english } = useLanguage();
+  return (
+    <a className={outline ? "action ghost" : "action"} href={bookingUrl}>
+      <CalendarDays size={18} aria-hidden="true" />
+      {english ? "Book a table" : "Bestill bord"}
+    </a>
+  );
+}
+
+function MobileLinks({ english }: { english: boolean }) {
+  return (
+    <div className="quick-visit">
+      <Booking />
+      <a href={mapUrl}>
+        <MapPin size={18} />
+        Kirkegata 1, Sandnes
+      </a>
+      <a href={"tel:" + phone}>
+        <Phone size={18} />
+        {english && "+47 "}51 53 69 00
+      </a>
+    </div>
+  );
+}
+
+export default function Navigation() {
+  const [expanded, setExpanded] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
+  const { page, url, english, t } = useLanguage();
+  const dropdown = useRef<HTMLDetailsElement>(null);
+  function closeMenu() {
+    setExpanded(false);
+    if (dropdown.current) dropdown.current.open = false;
+  }
+  const link = (path: PagePath, nb: string, en: string) => (
+    <a
+      href={url(path)}
+      key={path}
+      aria-current={page === path ? "page" : undefined}
+      onClick={closeMenu}
+    >
+      {t(nb, en)}
+    </a>
+  );
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => setScrolled(window.scrollY > 42);
+    const closeOutside = (event: PointerEvent) => {
+      if (!header.current?.contains(event.target as Node)) closeMenu();
+      else if (
+        dropdown.current &&
+        !dropdown.current.contains(event.target as Node)
+      )
+        dropdown.current.open = false;
+    };
+    onScroll();
+    document.addEventListener("pointerdown", closeOutside);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("pointerdown", closeOutside);
+    };
   }, []);
-
+  useEffect(() => {
+    const onEscape = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (dropdown.current?.open) {
+        dropdown.current.open = false;
+        dropdown.current.querySelector("summary")?.focus();
+      } else if (expanded) {
+        setExpanded(false);
+        button.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onEscape);
+    return () => document.removeEventListener("keydown", onEscape);
+  }, [expanded]);
   return (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "bg-pub-darker/95 backdrop-blur-md shadow-lg"
-          : "bg-transparent"
-      }`}
-      aria-label="Hovednavigasjon"
+    <header
+      ref={header}
+      className={
+        "mast" + (expanded ? " expanded" : "") + (scrolled ? " compact" : "")
+      }
+      onBlur={(e) => {
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
+          closeMenu();
+      }}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 md:h-20">
-          <a href="/" className="flex items-center gap-2 shrink-0" aria-label="Spor 3 Sandnes - Gå til forsiden">
-            <img
-              src="/spor3.png"
-              alt="Spor 3 Sandnes logo"
-              className="h-8 md:h-10 w-auto"
-              width="80"
-              height="40"
-            />
-          </a>
-
-          {/* Desktop nav */}
-          <div className="hidden md:flex items-center gap-8">
-            <a
-              href={MENU_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-pub-warm/80 hover:text-pub-gold transition-colors font-medium"
-            >
-              Meny
-            </a>
-            <a
-              href="#apningstider"
-              className="text-pub-warm/80 hover:text-pub-gold transition-colors font-medium"
-            >
-              Åpningstider
-            </a>
-            <a
-              href="#kontakt"
-              className="text-pub-warm/80 hover:text-pub-gold transition-colors font-medium"
-            >
-              Kontakt
-            </a>
-            <a
-              href={BOOKING_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-outline !py-2 !px-6 text-sm"
-              aria-label="Book bord hos Spor 3 Sandnes"
-            >
-              Book bord
-            </a>
-          </div>
-
-          {/* Mobile hamburger */}
-          <button
-            className="md:hidden text-pub-warm p-2"
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label={menuOpen ? "Lukk meny" : "Åpne meny"}
-            aria-expanded={menuOpen}
+      <svg
+        aria-hidden="true"
+        width="0"
+        height="0"
+        style={{ position: "absolute" }}
+      >
+        <filter id="gold-ink" colorInterpolationFilters="sRGB">
+          <feColorMatrix values="0 0 0 0 .98  0 0 0 0 .79  0 0 0 0 .50  1.5 1 0 0 -.07" />
+        </filter>
+      </svg>
+      <a className="skip" href="#innhold">
+        {english ? "Skip to content" : "Hopp til innholdet"}
+      </a>
+      <div className="wrap mast-inner">
+        <Brand />
+        <button
+          className="toggle"
+          ref={button}
+          type="button"
+          aria-label={
+            english
+              ? expanded
+                ? "Close menu"
+                : "Open menu"
+              : expanded
+                ? "Lukk navigasjon"
+                : "Åpne navigasjon"
+          }
+          aria-controls="navigation"
+          aria-expanded={expanded}
+          onClick={() => (expanded ? closeMenu() : setExpanded(true))}
+        >
+          {expanded ? <X /> : <Menu />}
+        </button>
+        <nav
+          id="navigation"
+          aria-label={english ? "Main navigation" : "Hovedmeny"}
+        >
+          {link("/meny", "Meny", "Menu")}
+          <details
+            className="visit-dropdown"
+            ref={dropdown}
+            onBlur={(e) => {
+              if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
+                e.currentTarget.open = false;
+            }}
           >
-            {menuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-        </div>
+            <summary>
+              {t("Besøk oss", "Visit us")}{" "}
+              <ChevronDown size={15} aria-hidden="true" />
+            </summary>
+            <div>{visits.map(([path, nb, en]) => link(path, nb, en))}</div>
+          </details>
+          {link("/om-spor-3", "Om Spor 3", "About us")}
+          {link("/anmeldelser", "Anmeldelser", "Reviews")}
+          {link(
+            "/apningstider-og-kontakt",
+            "Åpningstider og kontakt",
+            "Hours and contact",
+          )}
+          <MobileLinks english={english} />
+        </nav>
+        <LanguageSwitch />
+        <Booking outline />
       </div>
-
-      {/* Mobile menu */}
-      {menuOpen && (
-        <div className="md:hidden bg-pub-darker/98 backdrop-blur-md border-t border-pub-wood/30" role="menu">
-          <div className="px-4 py-6 space-y-4">
-            <a
-              href={MENU_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block text-pub-warm/80 hover:text-pub-gold transition-colors font-medium"
-              onClick={() => setMenuOpen(false)}
-              role="menuitem"
-            >
-              Meny
-            </a>
-            <a
-              href="#apningstider"
-              className="block text-pub-warm/80 hover:text-pub-gold transition-colors font-medium"
-              onClick={() => setMenuOpen(false)}
-              role="menuitem"
-            >
-              Åpningstider
-            </a>
-            <a
-              href="#kontakt"
-              className="block text-pub-warm/80 hover:text-pub-gold transition-colors font-medium"
-              onClick={() => setMenuOpen(false)}
-              role="menuitem"
-            >
-              Kontakt
-            </a>
-            <a
-              href={BOOKING_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-outline !py-2 !px-6 text-sm inline-block"
-              onClick={() => setMenuOpen(false)}
-              role="menuitem"
-            >
-              Book bord
-            </a>
-          </div>
-        </div>
-      )}
-    </nav>
+    </header>
   );
-};
-
-export default Navigation;
+}

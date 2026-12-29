@@ -1,63 +1,117 @@
-import heroImage from "@/assets/hero.jpg";
+import { useLanguage } from "@/language";
+import { useState } from "react";
+import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
+import { HeroScores } from "./Testimonials";
+import { Booking } from "./Navigation";
 
-const MENU_URL = "/api/menu";
-const BOOKING_URL = "https://spor-3.resos.com/booking";
-
-const Hero = () => {
+export default function Hero() {
+  const { t, url } = useLanguage();
+  const slides = [
+    {
+      photo: "hero",
+      name: t("Marinert indrefilet", "Marinated beef fillet"),
+      url: url("/biff"),
+      alt: t(
+        "Grillet indrefilet med peppersaus og fries",
+        "Grilled beef fillet with pepper sauce and fries",
+      ),
+    },
+    {
+      photo: "burger",
+      name: t("Burger med fries", "Burger and fries"),
+      url: url("/burger"),
+      alt: t(
+        "Cheeseburger med salat og tomat i briochebrød",
+        "Cheeseburger with lettuce and tomato in a brioche bun",
+      ),
+    },
+    {
+      photo: "stue",
+      name: t("Ved vinduet", "A window seat"),
+      url: url("/om-spor-3"),
+      alt: t(
+        "De røde benkene ved vinduet ut mot stasjonen",
+        "Red benches by the window facing the station",
+      ),
+    },
+  ];
+  const [index, setIndex] = useState(0);
+  const slide = slides[index];
+  function move(by: number) {
+    setIndex((i) => (i + by + slides.length) % slides.length);
+  }
   return (
-    <section
-      className="relative min-h-screen flex items-center justify-center overflow-hidden"
-      aria-label="Spor 3 Sandnes - bar og restaurant"
-    >
-      {/* Background image */}
-      <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat scale-105"
-        style={{ backgroundImage: `url(${heroImage})` }}
-        role="img"
-        aria-label="Interiøret i Spor 3 bar i Sandnes sentrum"
-      />
-      {/* Dark overlay gradient */}
-      <div className="absolute inset-0 bg-gradient-to-b from-pub-darker/70 via-pub-darker/50 to-pub-darker/80" />
-
-      <div className="relative z-10 text-center max-w-4xl mx-auto px-4 py-20">
-        <img
-          src="/spor3.png"
-          alt="Spor 3 Sandnes - Bar og restaurant logo"
-          className="mx-auto mb-8 h-20 md:h-32 w-auto drop-shadow-2xl"
-          width="256"
-          height="128"
-        />
-        <h1 className="sr-only">
-          Spor 3 – Bar og restaurant i Sandnes sentrum
-        </h1>
-        <p className="text-lg md:text-xl text-pub-warm/90 max-w-2xl mx-auto mb-10 leading-relaxed text-shadow font-light">
-          En lun og folkelig bar i hjertet av Sandnes sentrum. Vi serverer gode
-          drinker fra proffe bartendere og mat fra à la carte meny til moderate
-          priser. Uteservering med varmeovner.
-        </p>
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <a
-            href={MENU_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-primary"
-            aria-label="Se menyen til Spor 3 Sandnes"
+    <section className="hero" aria-labelledby="hero-title">
+      <div className="hero-photo">
+        <picture key={slide.photo}>
+          {slide.photo === "hero" && (
+            <source
+              media="(max-width: 680px)"
+              srcSet="/images/hero-mobile.webp"
+            />
+          )}
+          <img
+            {...{ fetchpriority: "high" }}
+            className={slide.photo}
+            src={"/images/" + slide.photo + ".webp"}
+            alt={slide.alt}
+          />
+        </picture>
+      </div>
+      <div className="wrap hero-inner">
+        <div className="hero-content">
+          <p className="kicker">
+            {t("Gastropub i Sandnes", "Gastropub in Sandnes")}
+          </p>
+          <h1 id="hero-title">
+            {t("Mat som", "A meal to")}
+            <br />
+            {t("setter spor.", "remember.")}
+          </h1>
+          <p className="lead">
+            {t(
+              "Saftig biff, gode burgere og lun pubstemning.",
+              "Juicy steaks, great burgers and a cosy pub.",
+            )}
+            <br className="wide" />{" "}
+            {t(
+              "Rett ved togstasjonen i Sandnes sentrum.",
+              "Right by the station in central Sandnes.",
+            )}
+          </p>
+          <div className="actions">
+            <Booking />
+            <a className="action ghost" href={url("/meny")}>
+              <BookOpen size={19} aria-hidden="true" />
+              {t("Se menyen", "View menu")}
+            </a>
+          </div>
+          <HeroScores />
+        </div>
+        <div
+          className="gallery"
+          role="group"
+          aria-label={t("Bilder fra Spor 3", "Photos of Spor 3")}
+        >
+          <span aria-live="polite" aria-atomic="true">
+            <a href={slide.url}>{slide.name}</a>
+          </span>
+          <button
+            type="button"
+            onClick={() => move(-1)}
+            aria-label={t("Forrige bilde", "Previous photo")}
           >
-            Meny
-          </a>
-          <a
-            href={BOOKING_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-outline"
-            aria-label="Book bord hos Spor 3 Sandnes"
+            <ArrowLeft />
+          </button>
+          <button
+            type="button"
+            onClick={() => move(1)}
+            aria-label={t("Neste bilde", "Next photo")}
           >
-            Book bord
-          </a>
+            <ArrowRight />
+          </button>
         </div>
       </div>
     </section>
   );
-};
-
-export default Hero;
+}
