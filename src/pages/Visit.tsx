@@ -22,6 +22,7 @@ function Inquiry({ subject, message }: { subject: string; message: string }) {
     <div className="actions">
       <a
         className="action"
+        data-inquiry=""
         href={`mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`}
       >
         <Mail size={18} />
@@ -142,7 +143,7 @@ export function Terrace() {
             <Phone size={18} />
             {t("Spør om utebord", "Ask about a table")}
           </a>
-          <a className="action ghost" href={mapUrl}>
+          <a className="action ghost" data-directions="" href={mapUrl}>
             <MapPin size={18} />
             {t("Vis i kart", "View map")}
           </a>
@@ -273,7 +274,7 @@ export function Christmas() {
             "Send us a couple of dates that work for you. We’ll discuss availability and the menu before you book.",
           )}
         </p>
-        <a href={mapUrl} className="line-link">
+        <a data-directions="" href={mapUrl} className="line-link">
           {t("Finn Kirkegata 1", "Find Kirkegata 1")} <ArrowUpRight />
         </a>
       </Feature>
@@ -320,7 +321,7 @@ export function May() {
             "The hours below are our regular weekly hours. We haven’t posted special hours for 17 May yet.",
           )}
         </p>
-        <a className="line-link" href={mapUrl}>
+        <a className="line-link" data-directions="" href={mapUrl}>
           {t("Se veien på kartet", "Get directions")} <ArrowUpRight />
         </a>
       </Feature>

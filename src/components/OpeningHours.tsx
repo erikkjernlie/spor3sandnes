@@ -48,7 +48,7 @@ export function VisitBar() {
   return (
     <div className="visit-bar">
       <div className="wrap visit-items">
-        <a href={mapUrl}>
+        <a data-directions="" href={mapUrl}>
           <MapPin />
           <span>
             <strong>{t("Her finner du oss", "Find us")}</strong>Kirkegata 1,
@@ -189,7 +189,7 @@ export default function OpeningHours() {
               : "Vi holder til i Folkets Hus, rett over gata for Sandnes sentrum stasjon. Se etter de store vinduene mot St. Olavs gate."}
           </p>
           <address>
-            <a href={mapUrl}>
+            <a data-directions="" href={mapUrl}>
               <MapPin />
               Kirkegata 1, 4307 Sandnes <ArrowUpRight size={16} />
             </a>
