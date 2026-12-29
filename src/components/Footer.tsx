@@ -1,3 +1,4 @@
+import Consent from "./Consent";
 import { Brand, Booking, LanguageSwitch, visits } from "./Navigation";
 import { useLanguage } from "@/language";
 
@@ -19,6 +20,7 @@ export default function Footer() {
           </a>
           <a href="https://www.facebook.com/SPOR3Sandnes/">Facebook</a>
           <LanguageSwitch />
+          <Consent />
         </nav>
         <Booking />
       </div>

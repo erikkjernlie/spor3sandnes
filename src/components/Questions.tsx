@@ -1,3 +1,4 @@
+import { mapUrl } from "@/data/place";
 import { useEffect } from "react";
 import { ArrowRight, Plus } from "lucide-react";
 import { useLanguage } from "@/language";
@@ -30,7 +31,11 @@ export default function Questions({ items }: { items: Question[] }) {
               <Plus aria-hidden="true" />
             </summary>
             <p>{answer}</p>
-            <a className="line-link" href={href}>
+            <a
+              className="line-link"
+              data-directions={href === mapUrl ? "" : undefined}
+              href={href}
+            >
               {link}
               <ArrowRight aria-hidden="true" />
             </a>

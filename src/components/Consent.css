@@ -1,0 +1,76 @@
+.privacy-toggle {
+  color: var(--cream);
+  text-underline-offset: 4px;
+}
+.privacy-toggle:hover {
+  text-decoration: underline;
+}
+.privacy-panel {
+  position: fixed;
+  z-index: 12;
+  right: clamp(12px, 2vw, 32px);
+  max-width: calc(100% - 24px);
+  bottom: max(14px, env(safe-area-inset-bottom));
+  width: min(410px, calc(100vw - 24px));
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(18px, 2vw, 24px);
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid #cabc9d;
+  border-radius: 10px;
+  box-shadow: 0 7px 36px #0b170f40;
+  font: 400 15px/1.45 var(--sans);
+  text-align: left;
+}
+.privacy-panel h2 {
+  font: 400 25px/1.12 var(--serif);
+  letter-spacing: -0.02em;
+}
+.privacy-panel p {
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+.privacy-panel details {
+  font-size: 14px;
+}
+.privacy-panel summary,
+.privacy-panel a {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+.privacy-panel summary {
+  margin: 8px 0;
+  padding-block: 5px;
+}
+.privacy-panel > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+.privacy-panel button {
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 5px;
+  min-height: 44px;
+  font-weight: 650;
+  padding: 7px;
+}
+.privacy-panel button:hover {
+  background: #265343;
+}
+@media (max-width: 480px) {
+  .privacy-panel {
+    right: 12px;
+    font-size: 14px;
+    line-height: 1.4;
+    padding: 16px;
+  }
+  .privacy-panel h2 {
+    font-size: 22px;
+  }
+}
