@@ -12,6 +12,7 @@ import { bookingUrl, mapUrl, phone } from "@/data/place";
 
 export const visits: [PagePath, string, string][] = [
   ["/grupper-og-selskap", "Grupper og selskap", "Groups and celebrations"],
+  ["/sondagsmiddag", "Søndagsmiddag", "Sunday dinner"],
   ["/uteservering", "Uteservering", "Outdoor dining"],
   ["/arrangementer", "Temakvelder", "Food events"],
   ["/julebord", "Julebord", "Christmas dinner"],

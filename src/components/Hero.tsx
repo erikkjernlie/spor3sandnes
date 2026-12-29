@@ -61,7 +61,7 @@ export default function Hero() {
       <div className="wrap hero-inner">
         <div className="hero-content">
           <p className="kicker">
-            {t("Gastropub i Sandnes", "Gastropub in Sandnes")}
+            {t("Restaurant i Sandnes", "Restaurant in Sandnes")}
           </p>
           <h1 id="hero-title">
             {t("Mat som", "A meal to")}
@@ -70,13 +70,13 @@ export default function Hero() {
           </h1>
           <p className="lead">
             {t(
-              "Saftig biff, gode burgere og lun pubstemning.",
-              "Juicy steaks, great burgers and a cosy pub.",
+              "Saftig biff og burgere på Spor 3 Gastropub,",
+              "Steaks and burgers at Spor 3 Gastropub,",
             )}
             <br className="wide" />{" "}
             {t(
-              "Rett ved togstasjonen i Sandnes sentrum.",
-              "Right by the station in central Sandnes.",
+              "rett over gata fra Sandnes sentrum stasjon.",
+              "just across from Sandnes sentrum station.",
             )}
           </p>
           <div className="actions">

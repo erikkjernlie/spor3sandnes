@@ -101,6 +101,19 @@ export function questionsFor({
           link: t("Se porsjoner og priser", "See portions and prices"),
         },
         {
+          id: "sunday-dinner",
+          question: t(
+            "Hva kan vi spise til søndagsmiddag?",
+            "What can we order for Sunday dinner?",
+          ),
+          answer: t(
+            `På Spor 3 i Sandnes sentrum kan du blant annet velge marinert indrefilet fra ${steak.price} kr eller Ulf-burger med jalapeños til ${ulfBurger.price} kr. Sjekk kjøkkentiden for søndagen du vil komme.`,
+            `At Spor 3 in central Sandnes, try the marinated beef fillet from ${steak.price} kr or the Ulf burger with jalapeños for ${ulfBurger.price} kr. Check the kitchen hours for the Sunday you plan to visit.`,
+          ),
+          href: url("/sondagsmiddag"),
+          link: t("Planlegg søndagsmiddagen", "Plan Sunday dinner"),
+        },
+        {
           id: "outdoors",
           question: t(
             "Har Spor 3 uteservering?",
@@ -154,8 +167,8 @@ export function questionsFor({
           answer:
             weekend +
             t(" Helligdager kan ha andre tider.", " Holiday hours may vary."),
-          href: "#apningstider",
-          link: t("Se hele uken", "See the full week"),
+          href: url("/sondagsmiddag") + "#sondager",
+          link: t("Se kommende søndager", "Check upcoming Sundays"),
         },
       ];
       const under200 = [steakSandwich, nachos].filter(
@@ -183,13 +196,38 @@ export function questionsFor({
       }
       return answers;
     }
+    case "/sondagsmiddag":
+      return [
+        {
+          id: "dinner-for-two",
+          question: t("Hva koster biff for to?", "How much is steak for two?"),
+          answer: t(
+            `To porsjoner marinert indrefilet på 100 g koster ${2 * steak.price} kr til sammen. Velger begge 160 g, blir det ${2 * steak.largePrice} kr. Fries og valgfri saus er inkludert. Drikke kommer i tillegg.`,
+            `Two 100 g servings of marinated beef fillet cost ${2 * steak.price} kr in total. Two 160 g servings cost ${2 * steak.largePrice} kr. Both options include fries and a choice of sauce. Drinks are extra.`,
+          ),
+          href: url("/biff"),
+          link: t("Se biff og tilbehør", "See steak and sides"),
+        },
+        {
+          id: "sunday-booking",
+          question: t(
+            "Hvordan finner vi ledige bord på søndag?",
+            "How do we check Sunday availability?",
+          ),
+          answer: t(
+            "Velg søndagen og antall gjester i bordbestillingen for å se ledige tider. Velg et tidspunkt mens kjøkkenet er åpent hvis dere skal spise.",
+            "Choose your Sunday and party size in the booking form to see available times. Pick a time during kitchen hours if you’re coming for dinner.",
+          ),
+          ...book,
+        },
+      ];
     case "/biff":
       return [
         {
           id: "portions",
           question: t(
-            "Hvor stor er biffen, og hva koster den?",
-            "What sizes of steak do you serve?",
+            "Hva koster en biffmiddag på Spor 3?",
+            "How much is a steak dinner at Spor 3?",
           ),
           answer: t(
             `På Spor 3 koster 100 g marinert indrefilet ${steak.price} kr og 160 g koster ${steak.largePrice} kr. Fries og valgfri saus følger med begge størrelsene.`,
@@ -204,8 +242,8 @@ export function questionsFor({
             "What other steak dishes do you serve?",
           ),
           answer: t(
-            "Ja, vi har også biffsnadder med løk og paprika og en steak sandwich med marinert roastbiff på husets focaccia.",
-            "Yes. We also serve strips of beef fillet with onions and peppers, and a steak sandwich with marinated roast beef on house focaccia.",
+            `Ja, i biffsnadder deluxe får du strimler av indrefilet med løk, paprika, fries og valgfri saus. Vi har også steak sandwich med marinert roastbiff, løk og remulade på husets focaccia til ${steakSandwich.price} kr.`,
+            `Yes. Our deluxe beef strips come with onions, peppers, fries and your choice of sauce. We also serve a steak sandwich with marinated roast beef, onion and remoulade on house focaccia for ${steakSandwich.price} kr.`,
           ),
           href: url("/meny") + "#biff",
           link: t("Se alle biffrettene", "See all steak dishes"),
@@ -216,12 +254,12 @@ export function questionsFor({
         {
           id: "spicy",
           question: t(
-            "Hvilken burger har jalapeños?",
-            "Which burger is spicy?",
+            "Hva skiller de to burgerne på Spor 3?",
+            "How do the two burgers at Spor 3 differ?",
           ),
           answer: t(
-            `Ulf-burgeren har både jalapeños og chilimayo. Den koster ${ulfBurger.price} kr. Vil du heller ha husets BBQ-saus og hjemmelaget dressing, kan du velge BBQ Cheeseburger spesial til ${bbqBurger.price} kr.`,
-            `The Ulf burger comes with jalapeños and chilli mayo for ${ulfBurger.price} kr. For house BBQ sauce and homemade dressing, try the BBQ Cheeseburger Special for ${bbqBurger.price} kr.`,
+            `Ulf-burgeren har jalapeños og chilimayo og koster ${ulfBurger.price} kr. BBQ Cheeseburger spesial får du med husets BBQ-saus og hjemmelaget dressing til ${bbqBurger.price} kr. Begge er storfeburgere på 150 g med ost i briochebrød.`,
+            `The Ulf burger comes with jalapeños and chilli mayo for ${ulfBurger.price} kr. The BBQ Cheeseburger Special comes with house BBQ sauce and homemade dressing for ${bbqBurger.price} kr. Both have a 150 g beef patty and cheese in a brioche bun.`,
           ),
           ...book,
         },
@@ -235,7 +273,8 @@ export function questionsFor({
             "Begge burgerne serveres med fries og to dipper. Til Ulf-burgeren kan du velge løkringer i stedet for fries.",
             "Both burgers come with fries and two dips. With the Ulf burger you can choose onion rings instead of fries.",
           ),
-          ...menu,
+          href: url("/meny") + "#burger",
+          link: t("Se burgere og allergener", "See burgers and allergens"),
         },
       ];
     case "/grupper-og-selskap":
