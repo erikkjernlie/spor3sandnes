@@ -4,7 +4,8 @@ import { resolvePage } from "./language";
 const measurementId = "G-LHJ8CCZ0R9";
 const key = "spor3:statistics:v1";
 const lifetime = 180 * 86400;
-type Choice = "allow" | "deny";
+// Keep existing analytics-only consents limited to their original scope.
+export type Choice = "allow" | "measure" | "deny";
 
 declare global {
   interface Window {
@@ -18,7 +19,7 @@ export function readChoice(): Choice | null {
   try {
     const { choice, expires } = JSON.parse(localStorage.getItem(key) || "{}");
     if (
-      (choice === "allow" || choice === "deny") &&
+      (choice === "allow" || choice === "measure" || choice === "deny") &&
       Number.isFinite(expires) &&
       expires > Date.now()
     )
@@ -29,8 +30,7 @@ export function readChoice(): Choice | null {
   return null;
 }
 
-export function saveChoice(allow: boolean) {
-  const choice: Choice = allow ? "allow" : "deny";
+export function saveChoice(choice: Choice) {
   try {
     localStorage.setItem(
       key,
@@ -44,9 +44,9 @@ export function saveChoice(allow: boolean) {
       /* Storage disabled */
     }
   }
-  const accepted = allow && readChoice() === "allow";
-  applyChoice(accepted);
-  return accepted;
+  const saved = readChoice() === choice ? choice : null;
+  applyChoice(saved);
+  return saved;
 }
 
 const denied = {
@@ -56,7 +56,21 @@ const denied = {
   ad_personalization: "denied",
 };
 
-let started = false;
+let started: Choice | null = null;
+
+// Only pass Google click identifiers, never the full query string.
+function landingUrl(path: string, measure: boolean) {
+  const landing = new URL(path, siteUrl);
+  if (measure) {
+    const params = new URL(location.search || "", siteUrl).searchParams;
+    for (const key of ["gclid", "gbraid", "wbraid"]) {
+      const id = params.get(key);
+      if (id && /^[A-Za-z0-9_.~-]{1,512}$/.test(id))
+        landing.searchParams.set(key, id);
+    }
+  }
+  return landing.href;
+}
 
 function trackLink(event: MouseEvent) {
   const link =
@@ -64,13 +78,14 @@ function trackLink(event: MouseEvent) {
   if (
     !link ||
     !started ||
-    readChoice() !== "allow" ||
+    readChoice() !== started ||
     link.closest(".privacy-panel")
   )
     return;
   const href = link.getAttribute("href");
   let name: string;
-  if (href === bookingUrl) name = "booking_click";
+  // The Google cross-domain linker can append _gl before our click handler.
+  if (href?.split(/[?#]/, 1)[0] === bookingUrl) name = "booking_click";
   else if (href === "tel:" + phone) name = "phone_click";
   else if (link.hasAttribute("data-directions")) name = "directions_click";
   else if (href === "/meny.pdf") name = "menu_pdf_click";
@@ -84,7 +99,11 @@ function trackLink(event: MouseEvent) {
 }
 
 function clearCookies() {
-  for (const name of ["_ga", "_ga_" + measurementId.slice(2)]) {
+  const adCookies = document.cookie
+    .split(";")
+    .map((c) => c.trim().split("=")[0])
+    .filter((name) => /^_gcl_[a-zA-Z0-9_]+$/.test(name));
+  for (const name of ["_ga", "_ga_" + measurementId.slice(2), ...adCookies]) {
     for (const domain of [
       "",
       "; Domain=spor3sandnes.no",
@@ -95,36 +114,44 @@ function clearCookies() {
   }
 }
 
-function applyChoice(allow: boolean) {
+function applyChoice(choice: Choice | null) {
   const { page, english, url } = resolvePage(location.pathname);
   if (!import.meta.env.PROD || location.origin !== siteUrl || !page) return;
-  if (!allow) {
-    if (started) {
-      started = false;
-      window["ga-disable-" + measurementId] = true;
-      window.gtag("consent", "update", denied);
-      document.removeEventListener("click", trackLink, true);
-      clearCookies();
-      // Discard the loaded tag and its automatic listeners on withdrawal.
-      location.reload();
-    } else if (document.cookie.includes("_ga")) clearCookies();
+  if (started && started !== choice) {
+    started = null;
+    window["ga-disable-" + measurementId] = true;
+    window.gtag("consent", "update", denied);
+    document.removeEventListener("click", trackLink, true);
+    clearCookies();
+    // Discard the old tag, including its automatic listeners and configuration.
+    location.reload();
+    return;
+  }
+  if (!choice || choice === "deny") {
+    if (/_ga|_gcl_/.test(document.cookie)) clearCookies();
     return;
   }
   if (started) return;
-  started = true;
+  started = choice;
+  const measure = choice === "measure";
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () {
     window.dataLayer.push(arguments);
   };
   window.gtag("consent", "default", denied);
-  window.gtag("consent", "update", { ...denied, analytics_storage: "granted" });
+  window.gtag("consent", "update", {
+    ...denied,
+    analytics_storage: "granted",
+    ad_storage: measure ? "granted" : "denied",
+    ad_user_data: measure ? "granted" : "denied",
+  });
   window.gtag("js", new Date());
   window.gtag("config", measurementId, {
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
     cookie_expires: lifetime,
     cookie_update: false,
-    page_location: siteUrl + url(page),
+    page_location: landingUrl(url(page), measure),
     page_referrer: document.referrer ? new URL(document.referrer).origin : "",
     site_language: english ? "en" : "nb",
   });
@@ -143,7 +170,7 @@ function applyChoice(allow: boolean) {
 export function watchConsent(update: (choice: Choice | null) => void) {
   const sync = () => {
     const choice = readChoice();
-    applyChoice(choice === "allow");
+    applyChoice(choice);
     update(choice);
   };
   const changed = (event: StorageEvent) => {

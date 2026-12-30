@@ -94,6 +94,14 @@ export function Groups() {
           )}
         </p>
         <Inquiry href={href} group />
+        <p className="food-links">
+          <a href="#gruppepris">
+            {t(
+              `Middag for åtte · se eksempel til ${number.format(dinner / 8)} kr per person`,
+              `Dinner for eight · see an example at ${number.format(dinner / 8)} kr per person`,
+            )}
+          </a>
+        </p>
       </Intro>
       <section className="wrap pair feature">
         <div>
@@ -130,7 +138,7 @@ export function Groups() {
             {t("Se hele menyen", "View the full menu")} <ArrowRight />
           </a>
         </div>
-        <div className="price-list">
+        <div className="price-list" id="gruppepris">
           <h3>
             {t("Hva koster middag for åtte?", "How much is dinner for eight?")}
           </h3>

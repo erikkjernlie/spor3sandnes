@@ -27,8 +27,8 @@ export default function SundayDinner() {
         <p>
           {sunday?.kitchen
             ? t(
-                `På søndager serverer vi vanligvis middag fra kl. ${sunday.kitchen} til ${kitchenClose}. Du finner Spor 3 i Kirkegata 1, rett over gata fra Sandnes sentrum stasjon.`,
-                `On Sundays we usually serve dinner from ${sunday.kitchen} to ${kitchenClose}. Find Spor 3 at Kirkegata 1, just across from Sandnes sentrum station.`,
+                `På søndager serverer vi vanligvis middag fra kl. ${sunday.kitchen} til ${kitchenClose}. Ta med familien på indrefilet fra ${steak.price} kr eller fish & chips til ${fishAndChips.price} kr. Vi tar oppvasken.`,
+                `On Sundays we usually serve dinner from ${sunday.kitchen} to ${kitchenClose}. Bring the family for beef fillet from ${steak.price} kr or fish & chips for ${fishAndChips.price} kr. We’ll do the dishes.`,
               )
             : t(
                 "Kjøkkenet er vanligvis stengt på søndager.",
@@ -36,7 +36,7 @@ export default function SundayDinner() {
               )}
         </p>
         <div className="actions">
-          <Booking />
+          <Booking label={t("Bestill søndagsbord", "Book a Sunday table")} />
           <a className="action ghost" href="#sondager">
             {t("Se tider og priser", "Hours and prices")}
           </a>

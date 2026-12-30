@@ -445,3 +445,43 @@
     display: none;
   }
 }
+
+.dinner-hours {
+  display: inline-block;
+  padding-block: 10px;
+  font-size: clamp(14px, 1.1vw, 16px);
+  color: var(--brass);
+  text-underline-offset: 4px;
+}
+.dinner-hours:hover {
+  text-decoration: underline;
+}
+.hero .dinner-hours + .actions {
+  margin-top: 12px;
+}
+.dinner-pair {
+  display: block;
+  margin-top: 12px;
+  color: var(--brass);
+  font-weight: 650;
+}
+.intro .wrap > p.food-links {
+  font-size: 15px;
+  margin-top: 16px;
+}
+.intro .actions {
+  margin-top: 22px;
+}
+@media (max-width: 480px) {
+  .intro .actions .action {
+    width: 100%;
+    justify-content: center;
+  }
+}
+@media (max-width: 880px) {
+  .mast.compact .mast-inner > .action {
+    color: var(--ink);
+    background: var(--brass);
+    min-height: 44px;
+  }
+}

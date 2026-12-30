@@ -75,3 +75,13 @@
     font-size: 22px;
   }
 }
+.privacy-panel button:last-child {
+  grid-column: 1 / -1;
+  min-height: 44px;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid currentColor;
+}
+.privacy-panel button:last-child:hover {
+  text-decoration: underline;
+}

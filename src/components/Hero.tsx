@@ -1,11 +1,22 @@
 import { useLanguage } from "@/language";
 import { BookOpen, CalendarDays, Mail } from "lucide-react";
 import { steak } from "@/data/menu";
-import { bookingUrl, groupMailto } from "@/data/place";
+import { bookingUrl, groupMailto, hours } from "@/data/place";
+import { useNotices } from "./Notices";
 import { HeroScores, SteakReview } from "./Testimonials";
 
 export default function Hero() {
   const { t, english, url } = useLanguage();
+  const { notices } = useNotices();
+  const [, , wed, thu, fri, sat, sun] = hours;
+  const regularHours =
+    wed.kitchen &&
+    wed.kitchen === thu.kitchen &&
+    fri.kitchen &&
+    fri.kitchen === sat.kitchen &&
+    fri.kitchen === sun.kitchen;
+  const shortTime = (time: string) =>
+    time.replace(/:00$/, "").replace(":", ".");
   return (
     <section className="hero" aria-labelledby="hero-title">
       <div className="hero-photo">
@@ -45,6 +56,19 @@ export default function Hero() {
               "Opposite Sandnes sentrum station.",
             )}
           </p>
+          {regularHours && (
+            <a className="dinner-hours" href="#apningstider">
+              {notices.exceptions.length
+                ? t(
+                    "Se kjøkkentider og avvik",
+                    "Check kitchen hours and exceptions",
+                  )
+                : t(
+                    `Middag ons–tor fra kl. ${shortTime(wed.kitchen)} · fre–søn fra kl. ${shortTime(fri.kitchen)}`,
+                    `Dinner Wed–Thu from ${wed.kitchen} · Fri–Sun from ${fri.kitchen}`,
+                  )}
+            </a>
+          )}
           <div className="actions">
             <a className="action" href={bookingUrl}>
               <CalendarDays size={18} aria-hidden="true" />
