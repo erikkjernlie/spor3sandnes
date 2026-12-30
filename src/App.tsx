@@ -7,10 +7,15 @@ import "./index.css";
 import "./site.css";
 import { Route, Routes } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import Navigation, { Booking } from "@/components/Navigation";
+import Navigation, { Booking, BookingDialog } from "@/components/Navigation";
 import Signature from "@/components/Signature";
 import History, { PhotoAlbum } from "@/components/History";
-import Testimonials, { Press, RatingSummary } from "@/components/Testimonials";
+import Testimonials, {
+  Press,
+  RatingSummary,
+  ReviewDie,
+  SteakGuestQuote,
+} from "@/components/Testimonials";
 import Hero from "@/components/Hero";
 import OpeningHours, {
   KitchenLabel,
@@ -56,13 +61,9 @@ export function House({ full = false }: { full?: boolean }) {
           </h2>
           <p>
             {t(
-              "Fra vindusbordene i restauranten kan du følge togene som kommer og går. På varme dager trekker vi ut på",
-              "From our window tables you can watch trains come and go. On warm days we head outside to",
-            )}{" "}
-            <a href={url("/uteservering")}>
-              {t("uteserveringen i Kirkegata", "our terrace on Kirkegata")}
-            </a>
-            .
+              "Fra vindusbordene i Folkets Hus kan du følge togene som kommer og går på Sandnes sentrum stasjon.",
+              "From our window tables in Folkets Hus, you can watch trains come and go at Sandnes sentrum station.",
+            )}
           </p>
           {full ? (
             <p>
@@ -138,12 +139,26 @@ function FoodStory({ burger = false }: { burger?: boolean }) {
                 )}
           </h2>
           {burger ? (
-            <p>
-              {t(
-                "Før seriestart i 2026 inviterte vi spillere, supportere og samarbeidspartnere fra Sandnes Ulf til en smakstest. Tre burgere lå på bordet. Varianten med jalapeños og chilimayo fikk flest stemmer og en fast plass på menyen som Ulf-burger.",
-                "Before the 2026 season we invited Sandnes Ulf players, fans and sponsors to try three burgers. The one with jalapeños and chilli mayo won the vote and a permanent spot on the menu as the Ulf burger.",
-              )}
-            </p>
+            <>
+              <p>
+                {t(
+                  "En tirsdagskveld i mars 2026 satte vi tre burgere på bordet i Kirkegata. Spillere, supportere og samarbeidspartnere fra Sandnes Ulf skulle velge hvilken av dem som skulle bli Ulf-burgeren til seriestart.",
+                  "One Tuesday evening in March 2026, we put three burgers on the table at Spor 3. Players, fans and sponsors of local football club Sandnes Ulf had a job to do. Which one would become the Ulf burger for the new season?",
+                )}
+              </p>
+              <p>
+                {t(
+                  "Alle tre kom i briochebrød. Den første hadde bacon, den andre syltet rødløk. Det var den tredje, med jalapeños og chilimayo, som vant. Det er den du finner på menyen i dag.",
+                  "All three came in brioche buns. The first had bacon, the second pickled red onion. The third, with jalapeños and chilli mayo, won the vote. That’s the one you’ll find on our menu today.",
+                )}
+              </p>
+              <p className="story-source">
+                {t(
+                  "Smakstesten ble omtalt i Sandnesposten 21. mars 2026.",
+                  "Sandnesposten covered the taste test on 21 March 2026.",
+                )}
+              </p>
+            </>
           ) : (
             <>
               <p>
@@ -152,25 +167,38 @@ function FoodStory({ burger = false }: { burger?: boolean }) {
                   "Jakob Sanne has spent over 30 years refining his marinade. Only Jakob and the kitchen team know the recipe. Ask Jakob what goes best with the steak and he’ll recommend the homemade pepper sauce.",
                 )}
               </p>
-              <p>
-                {t(
-                  "Under 100-ugå ga Sandnesposten terningkast seks til den grillede indrefileten vår. Avisen trakk særlig frem det møre kjøttet og peppersausen.",
-                  "During the 100-ugå food festival, local newspaper Sandnesposten gave our grilled beef fillet six out of six, praising the tender meat and pepper sauce.",
-                )}
-              </p>
+              <a className="story-award" href={url("/anmeldelser") + "#sekser"}>
+                <ReviewDie size={42} />
+                <span>
+                  <strong>
+                    {t(
+                      "Terningkast 6 for indrefileten",
+                      "6/6 for our beef fillet",
+                    )}
+                  </strong>
+                  Sandnesposten · 100-ugå
+                </span>
+                <ArrowRight size={19} aria-hidden="true" />
+              </a>
+              <SteakGuestQuote />
             </>
           )}
           <a
             className="line-link"
-            href={burger ? url("/om-spor-3") : url("/anmeldelser") + "#sekser"}
+            href={burger ? url("/om-spor-3") : url("/anmeldelser") + "#gjester"}
           >
             {burger
               ? t("Historien om Spor 3", "Our story")
-              : t("Les om terningkastet", "Read about the review")}{" "}
+              : t("Flere gjesteomtaler", "More guest reviews")}{" "}
             <ArrowRight />
           </a>
         </div>
         <div id="retter">
+          <h2>
+            {burger
+              ? t("Hvilken burger frister?", "Which burger would you pick?")
+              : t("Porsjoner og tilbehør", "Portions and sides")}
+          </h2>
           {items.map((item) => (
             <div className="item" key={item.name}>
               <h3>{item.name}</h3>
@@ -204,6 +232,12 @@ function MenuIntro() {
   return (
     <Intro photo="biff-mork" title={t("Matmeny", "Food menu")}>
       <p>
+        {t(
+          "På Spor 3 i Sandnes sentrum serverer vi biff, burgere, pizza og pubmat. Her finner du priser, tilbehør og allergener.",
+          "At Spor 3 in central Sandnes we serve steak, burgers, pizza and pub food. Browse prices, sides and allergens below.",
+        )}
+      </p>
+      <p>
         <a href="#apningstider" className="menu-hours">
           {clock && t("Kjøkkenet · ", "Kitchen · ")}
           <KitchenLabel />
@@ -221,8 +255,6 @@ function Home() {
       <Hero />
       <VisitBar />
       <Signature />
-      <House />
-      <Press />
       <Testimonials />
       <PhotoAlbum />
     </>
@@ -240,6 +272,11 @@ function Site({ home }: Layout) {
   const hoursFirst = locale.page === "/apningstider-og-kontakt";
   useEffect(() => {
     document.documentElement.lang = english ? "en" : "nb";
+    // In development there is no prerendered HTML when the browser looks for a fragment.
+    if (import.meta.env.DEV && location.hash)
+      document
+        .getElementById(location.hash.slice(1))
+        ?.scrollIntoView({ behavior: "instant" });
   }, [english]);
   useEffect(() => {
     if (
@@ -297,7 +334,15 @@ function Site({ home }: Layout) {
               <>
                 <Intro photo="interior" title={t("Om Spor 3", "About Spor 3")}>
                   <p>
-                    <a href="#presse">{t("Presseomtaler", "In the press")}</a> ·{" "}
+                    {t(
+                      "Spor 3 er en familiedrevet gastropub i Sandnes sentrum. Siden 2020 har vi servert middag og pubmat i Folkets Hus, rett over gata fra stasjonen.",
+                      "Spor 3 is a family-run gastropub in central Sandnes. We’ve served dinner and pub food in Folkets Hus, just across from the station, since 2020.",
+                    )}
+                  </p>
+                  <p>
+                    <a href={url("/meny")}>{t("Se matmenyen", "Food menu")}</a>{" "}
+                    · <a href="#presse">{t("Presseomtaler", "In the press")}</a>{" "}
+                    ·{" "}
                     <a href="#gjester">
                       {t("Gjestene forteller", "What our guests say")}
                     </a>
@@ -364,10 +409,12 @@ function Site({ home }: Layout) {
           />
         </Routes>
         {!hoursFirst && <Questions items={questions} />}
+        {locale.page === "/" && (!home || english) && <House />}
         <OpeningHours />
         {hoursFirst && <Questions items={questions} />}
       </main>
       <Footer />
+      <BookingDialog />
     </>
   );
 }

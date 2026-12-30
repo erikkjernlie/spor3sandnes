@@ -2,13 +2,21 @@ import { useEffect, useRef, useState } from "react";
 import {
   ChevronDown,
   CalendarDays,
+  Mail,
   Menu,
   X,
   MapPin,
   Phone,
 } from "lucide-react";
 import { englishPaths, useLanguage, type PagePath } from "@/language";
-import { bookingUrl, mapUrl, phone } from "@/data/place";
+import {
+  bookingUrl,
+  email,
+  groupMailto,
+  mapUrl,
+  maxDiningGroup,
+  phone,
+} from "@/data/place";
 
 export const visits: [PagePath, string, string][] = [
   ["/grupper-og-selskap", "Grupper og selskap", "Groups and celebrations"],
@@ -30,17 +38,24 @@ export function LanguageSwitch() {
   }, []);
   if (!page) return null;
   const target = english ? page : englishPaths[page];
+  const label = english ? "Bytt til norsk" : "Switch to English";
   return (
     <a
       className="language"
       href={target + hash}
       hrefLang={english ? "nb" : "en"}
-      aria-label={english ? "Bytt til norsk" : "Switch to English"}
+      aria-label={label}
+      title={label}
       lang={english ? "nb" : "en"}
     >
-      <span className={!english ? "active" : ""}>NO</span>
-      <span aria-hidden="true">/</span>
-      <span className={english ? "active" : ""}>EN</span>
+      {/* SVGs from flagcdn.com, served locally alongside the site. */}
+      <img
+        src={english ? "/images/flag-no.svg" : "/images/flag-gb.svg"}
+        alt={english ? "🇳🇴" : "🇬🇧"}
+        aria-hidden="true"
+        width="24"
+        height="16"
+      />
     </a>
   );
 }
@@ -60,13 +75,69 @@ export function Brand() {
   );
 }
 
-export function Booking({ outline = false }: { outline?: boolean }) {
-  const { english } = useLanguage();
+export function Booking({
+  outline = false,
+  plain = false,
+}: {
+  outline?: boolean;
+  plain?: boolean;
+}) {
+  const { t } = useLanguage();
   return (
-    <a className={outline ? "action ghost" : "action"} href={bookingUrl}>
-      <CalendarDays size={18} aria-hidden="true" />
-      {english ? "Book a table" : "Bestill bord"}
+    <a
+      href="#booking-options"
+      className={plain ? undefined : outline ? "action ghost" : "action"}
+      aria-haspopup="dialog"
+      onClick={(event) => {
+        const dialog =
+          document.querySelector<HTMLDialogElement>("#booking-options");
+        if (!dialog?.showModal) return;
+        event.preventDefault();
+        dialog.showModal();
+      }}
+    >
+      {!plain && <CalendarDays size={18} aria-hidden="true" />}
+      {t("Bestill bord", "Book a table")}
     </a>
+  );
+}
+
+export function BookingDialog() {
+  const { t, english } = useLanguage();
+  return (
+    <dialog
+      id="booking-options"
+      aria-labelledby="booking-heading"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) e.currentTarget.close();
+      }}
+    >
+      <div>
+        <form method="dialog">
+          <button aria-label={t("Lukk", "Close")}>
+            <X />
+          </button>
+        </form>
+        <h2 id="booking-heading">
+          {t("Hvor mange er dere?", "How many guests?")}
+        </h2>
+        <a className="action" href={bookingUrl}>
+          <CalendarDays size={18} aria-hidden="true" />
+          {t("1–6 personer · Bestill på nett", "1–6 guests · Book online")}
+        </a>
+        <a className="action" href={groupMailto(english)} data-inquiry="">
+          <Mail size={18} aria-hidden="true" />
+          {t("7 eller flere · Send e-post", "7 or more · Email us")}
+        </a>
+        <p>
+          {t(
+            `Opptil ${maxDiningGroup} gjester kan spise sammen hos oss. Er dere 7 eller flere, send oss dato, klokkeslett og antall gjester på e-post, så sjekker vi om vi har plass.`,
+            `Up to ${maxDiningGroup} guests can dine together. For groups of 7 or more, email us your date, time and party size so we can check availability.`,
+          )}
+        </p>
+        <p>{email}</p>
+      </div>
+    </dialog>
   );
 }
 
@@ -190,6 +261,8 @@ export default function Navigation() {
           aria-label={english ? "Main navigation" : "Hovedmeny"}
         >
           {link("/meny", "Meny", "Menu")}
+          {link("/apningstider-og-kontakt", "Åpningstider", "Opening hours")}
+          {link("/arrangementer", "Temakvelder", "Food events")}
           <details
             className="visit-dropdown"
             ref={dropdown}
@@ -199,18 +272,25 @@ export default function Navigation() {
             }}
           >
             <summary>
-              {t("Besøk oss", "Visit us")}{" "}
-              <ChevronDown size={15} aria-hidden="true" />
+              {t("Mer", "More")} <ChevronDown size={15} aria-hidden="true" />
             </summary>
-            <div>{visits.map(([path, nb, en]) => link(path, nb, en))}</div>
+            <div>
+              {visits
+                .filter(
+                  ([path]) =>
+                    path !== "/arrangementer" && path !== "/uteservering",
+                )
+                .map(([path, nb, en]) => link(path, nb, en))}
+              {link("/anmeldelser", "Anmeldelser", "Reviews")}
+              <a
+                href={url("/apningstider-og-kontakt") + "#kontakt"}
+                onClick={closeMenu}
+              >
+                {t("Kontakt", "Contact")}
+              </a>
+            </div>
           </details>
-          {link("/om-spor-3", "Om Spor 3", "About us")}
-          {link("/anmeldelser", "Anmeldelser", "Reviews")}
-          {link(
-            "/apningstider-og-kontakt",
-            "Åpningstider og kontakt",
-            "Hours and contact",
-          )}
+
           <MobileLinks english={english} />
         </nav>
         <LanguageSwitch />

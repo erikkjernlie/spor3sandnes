@@ -14,6 +14,8 @@ import {
   kitchenClose,
   mapUrl,
   bookingUrl,
+  groupMailto,
+  maxDiningGroup,
   phone,
   stationInfo,
 } from "./place";
@@ -27,9 +29,9 @@ export interface Question {
 }
 
 // Keep consecutive days with the same kitchen hours together.
-function kitchenWeek(english: boolean) {
+function kitchenWeek(english: boolean, days = hours) {
   const groups: { first: string; last: string; start: string | null }[] = [];
-  for (const row of hours) {
+  for (const row of days) {
     const label = english ? row.day : row.label.toLowerCase();
     const prev = groups[groups.length - 1];
     if (prev && prev.start === row.kitchen) prev.last = label;
@@ -58,7 +60,18 @@ export function questionsFor({
     href: "tel:" + phone,
     link: t("Ring 51 53 69 00", "Call +47 51 53 69 00"),
   };
-  const book = { href: bookingUrl, link: t("Bestill bord", "Book a table") };
+  const book = {
+    href: bookingUrl,
+    link: t("Bestill bord for 1–6 personer", "Book a table for 1–6 guests"),
+  };
+  const group = {
+    href: groupMailto(english),
+    link: t("Send forespørsel på e-post", "Email a group enquiry"),
+  };
+  const bookingInfo = t(
+    `Bestill bord for 1–6 personer på nett. Er dere 7 eller flere, send oss dato, klokkeslett og antall gjester på e-post. Vi kan ta imot grupper på opptil ${maxDiningGroup} til middag.`,
+    `Book online for 1–6 guests. For 7 or more, email us your date, time and party size. We can host groups of up to ${maxDiningGroup} for dinner.`,
+  );
   const menu = {
     href: url("/meny"),
     link: t("Se hele menyen", "View the menu"),
@@ -133,8 +146,8 @@ export function questionsFor({
             "Can we eat outside at Spor 3?",
           ),
           answer: t(
-            "Ja, vi har utebord i Kirkegata med parasoller og varmeovner. Ring oss på 51 53 69 00 samme dag for å sjekke om uteplassen er åpen.",
-            "Yes, our terrace on Kirkegata has parasols and outdoor heaters. Call +47 51 53 69 00 on the day to check if it’s open.",
+            "Uteserveringen i Kirkegata er stengt for sesongen. Velkommen inn i gastropuben rett over gata fra Sandnes sentrum stasjon.",
+            "Our terrace on Kirkegata is closed for the season. Join us indoors just across from Sandnes sentrum station.",
           ),
           href: url("/uteservering"),
           link: t("Mer om uteserveringen", "Explore outdoor dining"),
@@ -142,10 +155,7 @@ export function questionsFor({
         {
           id: "reservations",
           question: t("Hvordan bestiller vi bord?", "How do we book a table?"),
-          answer: t(
-            "Velg dato, tidspunkt og antall gjester i bordbestillingen. Hvis du ikke finner plass til hele gruppen, kan du ringe oss på 51 53 69 00.",
-            "Select your date, time and party size when booking online. If you can’t find a table for the whole group, call +47 51 53 69 00.",
-          ),
+          answer: bookingInfo,
           ...book,
         },
       ];
@@ -240,10 +250,12 @@ export function questionsFor({
             "Hvordan finner vi ledige bord på søndag?",
             "How do we check Sunday availability?",
           ),
-          answer: t(
-            "Velg søndagen og antall gjester i bordbestillingen for å se ledige tider. Velg et tidspunkt mens kjøkkenet er åpent hvis dere skal spise.",
-            "Choose your Sunday and party size in the booking form to see available times. Pick a time during kitchen hours if you’re coming for dinner.",
-          ),
+          answer:
+            bookingInfo +
+            t(
+              " Velg et tidspunkt mens kjøkkenet er åpent hvis dere skal spise.",
+              " Pick a time during kitchen hours if you’re coming for dinner.",
+            ),
           ...book,
         },
       ];
@@ -262,6 +274,19 @@ export function questionsFor({
           ...book,
         },
         {
+          id: "steak-review",
+          question: t(
+            "Hvilken biff fikk terningkast seks i Sandnesposten?",
+            "Which steak earned six out of six from Sandnesposten?",
+          ),
+          answer: t(
+            "Sandnesposten ga den grillede indrefileten på Spor 3 terningkast seks under 100-ugå i Sandnes. I tilbakeblikket 8. oktober 2021 trakk avisen særlig frem det møre kjøttet og peppersausen.",
+            "Sandnesposten gave the grilled beef fillet at Spor 3 six out of six during the 100-ugå food festival in Sandnes. In its retrospective on 8 October 2021, the newspaper highlighted the tender beef and pepper sauce.",
+          ),
+          href: url("/anmeldelser") + "#sekser",
+          link: t("Les om terningkastet", "Read about the review"),
+        },
+        {
           id: "pepper-sauce",
           question: t(
             "Hvilken saus anbefaler Jakob til indrefileten?",
@@ -271,11 +296,8 @@ export function questionsFor({
             "Jakob Sanne anbefaler husets peppersaus til den grillede indrefileten. Han har finjustert marinaden i over 30 år.",
             "Jakob Sanne recommends the house pepper sauce with the grilled beef fillet. He’s spent over 30 years refining the marinade.",
           ),
-          href: url("/anmeldelser") + "#sekser",
-          link: t(
-            "Les hva Sandnesposten mente",
-            "Read the local paper’s verdict",
-          ),
+          href: "#story",
+          link: t("Historien bak marinaden", "The story behind the marinade"),
         },
         {
           id: "other-steaks",
@@ -304,6 +326,19 @@ export function questionsFor({
             `The Ulf burger comes with jalapeños and chilli mayo for ${ulfBurger.price} kr. The BBQ Cheeseburger Special comes with house BBQ sauce and homemade dressing for ${bbqBurger.price} kr. Both have a 150 g beef patty and cheese in a brioche bun.`,
           ),
           ...book,
+        },
+        {
+          id: "burger-for-two",
+          question: t(
+            "Hva koster en burgermiddag for to?",
+            "How much are two burgers with sides?",
+          ),
+          answer: t(
+            `Én Ulf-burger og én BBQ Cheeseburger spesial koster til sammen ${ulfBurger.price + bbqBurger.price} kr på Spor 3 i Sandnes. Tilbehør og to dipper per person er inkludert. Drikke kommer i tillegg.`,
+            `One Ulf burger and one BBQ Cheeseburger Special at Spor 3 in Sandnes cost ${ulfBurger.price + bbqBurger.price} kr in total. A side and two dips per person are included. Drinks are extra.`,
+          ),
+          href: "#retter",
+          link: t("Sammenlign priser og tilbehør", "Compare prices and sides"),
         },
         {
           id: "ulf",
@@ -335,19 +370,116 @@ export function questionsFor({
           link: t("Se burgere og allergener", "See burgers and allergens"),
         },
       ];
+    case "/om-spor-3":
+      return [
+        {
+          id: "gastropub",
+          question: t(
+            "Hva slags mat har dere på gastropuben?",
+            "What can I eat at the gastropub?",
+          ),
+          answer: t(
+            `På Spor 3 i Sandnes sentrum får du blant annet marinert indrefilet fra ${steak.price} kr, Ulf-burger til ${ulfBurger.price} kr og fish & chips til ${fishAndChips.price} kr. Kjøkkenet har egne åpningstider.`,
+            `At Spor 3 in central Sandnes, try marinated fillet steak from ${steak.price} kr, the Ulf burger for ${ulfBurger.price} kr or fish & chips for ${fishAndChips.price} kr. The kitchen has separate opening hours.`,
+          ),
+          ...menu,
+        },
+        {
+          id: "gastropub-hours",
+          question: t("Når er kjøkkenet åpent?", "When is the kitchen open?"),
+          answer:
+            kitchenWeek(english) +
+            t(
+              " Tidene kan variere på helligdager.",
+              " Holiday hours may vary.",
+            ),
+          href: "#apningstider",
+          link: t(
+            "Se åpningstider for pub og kjøkken",
+            "Check pub and kitchen hours",
+          ),
+        },
+      ];
+    case "/arrangementer":
+      return [
+        {
+          id: "next-event",
+          question: t(
+            "Når er neste temakveld i Sandnes?",
+            "When is the next food event in Sandnes?",
+          ),
+          answer: t(
+            "Vi har som regel temakvelder på fredager. Ring Spor 3 på 51 53 69 00 for å få vite dato, meny, pris og hvordan du melder deg på neste kveld.",
+            "Our food events usually take place on Fridays. Call Spor 3 on +47 51 53 69 00 for the next date, menu, price and booking details.",
+          ),
+          ...call,
+        },
+        {
+          id: "seasonal-menu",
+          question: t(
+            "Kan jeg bestille lutefisk og pinnekjøtt hele året?",
+            "Can I order lutefisk and pinnekjøtt all year round?",
+          ),
+          answer: t(
+            "Lutefisk og pinnekjøtt har hver sin årlige temakveld på Spor 3. Ingen av rettene står på den faste menyen.",
+            "We serve lutefisk and pinnekjøtt on separate annual theme nights at Spor 3. Neither dish is on our regular menu.",
+          ),
+          ...menu,
+        },
+      ];
     case "/grupper-og-selskap":
       return [
         {
           id: "groups",
           question: t(
-            "Hvordan får vi bord til hele gruppen?",
-            "Can our whole group sit together?",
+            "Hvor mange kan spise sammen på Spor 3?",
+            "How many people can dine together at Spor 3?",
           ),
           answer: t(
-            "Ring Spor 3 eller send oss en e-post med dato, klokkeslett og antall gjester. Vi sjekker bordene for den aktuelle kvelden. Avtal plassering med oss før dere bestiller flere separate bord.",
-            "Call or email Spor 3 with the date, time and number of guests. We’ll check the seating plan for that evening. Talk to us before making several separate bookings.",
+            `Vi kan ta imot opptil ${maxDiningGroup} gjester samlet til middag i Sandnes sentrum. Send oss en e-post med dato, klokkeslett og antall gjester hvis dere er 7 eller flere. Vi bekrefter om vi har plass.`,
+            `Groups of up to ${maxDiningGroup} can dine together at Spor 3 in central Sandnes. For 7 or more, email us the date, time and number of guests. We’ll confirm availability.`,
           ),
-          ...call,
+          ...group,
+        },
+        {
+          id: "seating",
+          question: t(
+            "Kan vi få eget rom eller langbord?",
+            "Can we have a private room or one long table?",
+          ),
+          answer: t(
+            "Trenger dere et eget selskapslokale eller vil dere sitte ved ett langbord? Skriv det i e-posten, så avklarer vi hva som er mulig før dere bestiller.",
+            "If your group needs a private dining room or a single long table, mention it in your enquiry. Please confirm the seating arrangements with us before booking.",
+          ),
+          ...group,
+        },
+        {
+          id: "group-dinner-price",
+          question: t(
+            `Hva kan en biffmiddag for ${maxDiningGroup} koste?`,
+            `How much would a steak dinner for ${maxDiningGroup} cost?`,
+          ),
+          answer: t(
+            `Med dagens menypris på ${steak.price} kr for 100 g marinert indrefilet med fries og saus blir det ${(maxDiningGroup * steak.price).toLocaleString("nb-NO")} kr for ${maxDiningGroup} personer før drikke. Dette er et regneeksempel. Spør oss om meny og pris for deres dato.`,
+            `At the current menu price of ${steak.price} kr for a 100 g marinated fillet steak with fries and sauce, dinner for ${maxDiningGroup} comes to ${(maxDiningGroup * steak.price).toLocaleString("en-GB")} kr before drinks. This is an example. Ask us about the menu and prices for your date.`,
+          ),
+          href: url("/biff"),
+          link: t("Se biffpriser og tilbehør", "See steak prices and sides"),
+        },
+        {
+          id: "after-work",
+          question: t(
+            "Når kan vi spise middag etter jobb i Sandnes?",
+            "When can we have dinner after work in Sandnes?",
+          ),
+          answer:
+            kitchenWeek(english, hours.slice(0, 5)) +
+            t(
+              " Vi holder til rett over gata fra Sandnes sentrum stasjon. Helligdager kan ha andre tider.",
+              " We’re just across from Sandnes sentrum station. Holiday hours may vary.",
+            ),
+          href: "#apningstider",
+          link: t("Sjekk åpningstidene", "Check opening hours"),
         },
         {
           id: "team-dinner",
@@ -368,8 +500,8 @@ export function questionsFor({
             "How do we arrange a birthday dinner?",
           ),
           answer: t(
-            "Ring oss eller send en e-post med ønsket dato, tid og antall gjester. Ta kontakt før dere bestiller hvis noen har allergier eller dere har spesielle ønsker for feiringen.",
-            "Call or email with your preferred date, time and party size. Please contact us before booking if anyone has allergies or you have special plans for the celebration.",
+            "Send oss en e-post med ønsket dato, tid og antall gjester. Ta kontakt før dere bestiller hvis noen har allergier eller dere har spesielle ønsker for feiringen.",
+            "Email us your preferred date, time and party size. Please contact us before booking if anyone has allergies or you have special plans for the celebration.",
           ),
           href: url("/meny") + "#allergener",
           link: t("Les om allergener", "Read about allergens"),

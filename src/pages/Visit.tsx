@@ -9,26 +9,29 @@ import {
   fishAndChips,
   nachos,
 } from "@/data/menu";
-import { email, phone, mapUrl } from "@/data/place";
+import {
+  bookingUrl,
+  phone,
+  mapUrl,
+  groupMailto,
+  maxDiningGroup,
+  inquiryMailto,
+} from "@/data/place";
 import "./Visit.css";
 
 function Inquiry({
-  subject,
-  message,
-  label,
+  href,
+  group = false,
   compact = false,
 }: {
-  subject: string;
-  message: string;
-  label?: string;
+  href: string;
+  group?: boolean;
   compact?: boolean;
 }) {
   const { t } = useLanguage();
-  const body =
-    t("Hei Spor 3!\r\n\r\n", "Hello Spor 3!\r\n\r\n") +
-    message +
-    t("\r\n\r\nHilsen ", "\r\n\r\nBest wishes, ");
-  const href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const label = group
+    ? t("Spør om bord på e-post", "Email about a table")
+    : t("Skriv til oss", "Email us");
   if (compact)
     return (
       <a data-inquiry="" href={href}>
@@ -40,12 +43,18 @@ function Inquiry({
     <div className="actions">
       <a className="action" data-inquiry="" href={href}>
         <Mail size={18} />
-        {label ?? t("Skriv til oss", "Email us")}
+        {label}
       </a>
-      <a className="action ghost" href={"tel:" + phone}>
-        <Phone size={18} />
-        {t("51 53 69 00", "+47 51 53 69 00")}
-      </a>
+      {group ? (
+        <a className="action ghost" href={bookingUrl}>
+          {t("1–6 personer · Bestill på nett", "1–6 guests · Book online")}
+        </a>
+      ) : (
+        <a className="action ghost" href={"tel:" + phone}>
+          <Phone size={18} />
+          {t("51 53 69 00", "+47 51 53 69 00")}
+        </a>
+      )}
     </div>
   );
 }
@@ -69,45 +78,38 @@ function Feature({
 
 export function Groups() {
   const { english, t, url } = useLanguage();
-  const inquiry = {
-    label: t("Spør om bord på e-post", "Email about a table"),
-    subject: t("Bord til en gruppe", "Table for a group"),
-    message: t(
-      "Kan vi sitte sammen hos dere?\r\nDato og klokkeslett: \r\nAntall gjester: \r\nAnledning og ønsker: \r\nBudsjett per person (valgfritt): \r\n\r\nTrenger vi å bestille maten på forhånd?",
-      "Can you seat us together?\r\nDate and time: \r\nNumber of guests: \r\nOccasion and requests: \r\nBudget per person (optional): \r\n\r\nDo we need to order the food in advance?",
-    ),
-  };
+  const href = groupMailto(english);
   const dinner = 4 * bbqBurger.price + 4 * fishAndChips.price;
   const number = new Intl.NumberFormat(english ? "en-GB" : "nb-NO");
   return (
     <>
       <Intro
         photo="interior"
-        title={t("Grupper og selskap", "Groups and celebrations")}
+        title={t("Middag for grupper i Sandnes", "Group dining in Sandnes")}
       >
         <p>
           {t(
-            "Samle kollegaer eller venner til middag rett ved Sandnes sentrum stasjon. Send oss dato, klokkeslett og antall gjester, så sjekker vi om dere kan sitte sammen.",
-            "Meet friends or colleagues for dinner just across from Sandnes sentrum station. Tell us your date, time and group size so we can check if we can seat you together.",
+            `På Spor 3 kan opptil ${maxDiningGroup} gjester spise sammen, rett over gata fra Sandnes sentrum stasjon. Er dere 7 eller flere, send oss dato, klokkeslett og antall gjester på e-post, så sjekker vi om vi har plass.`,
+            `Groups of up to ${maxDiningGroup} can dine together at Spor 3, just across from Sandnes sentrum station. For 7 or more, email us your date, time and party size so we can check availability.`,
           )}
         </p>
-        <Inquiry {...inquiry} />
+        <Inquiry href={href} group />
       </Intro>
       <section className="wrap pair feature">
         <div>
-          <h2>{t("Middag for flere", "Dinner together")}</h2>
+          <h2>{t("Hva skal dere feire?", "What’s the occasion?")}</h2>
           <h3>{t("Firmamiddag", "Team dinner")}</h3>
           <p>
             {t(
-              "Har dere et budsjett per person? Ta det med i forespørselen. Vi kan også avklare om dere bør bestille maten på forhånd.",
-              "Have a budget per person in mind? Include it in your email. We can also let you know if you need to order food in advance.",
+              "Skal dere spise sammen etter jobb eller før en firmafest? Ta gjerne med budsjett per person i e-posten, så avklarer vi også om dere bør bestille maten på forhånd.",
+              "Meeting after work or before an office party? Feel free to include your budget per person in the email. We can also let you know if you need to order food in advance.",
             )}
           </p>
           <h3>{t("Bursdagsmiddag", "Birthday dinner")}</h3>
           <p>
             {t(
-              "Si gjerne fra om det er noe dere ønsker til feiringen. Har noen i følget matallergi?",
-              "Let us know if you have any special requests for the celebration. Does anyone in your group have a food allergy?",
+              "Skal dere feire bursdag hos oss? Skriv gjerne hva dere ønsker for kvelden, og si fra om eventuelle matallergier.",
+              "Celebrating a birthday with us? Include any special requests and food allergies in your email.",
             )}{" "}
             <a href={url("/meny") + "#allergener"}>
               {t("Se allergenene på menyen", "Check the allergens on our menu")}
@@ -159,7 +161,7 @@ export function Groups() {
           <a href={url("/meny") + "#pubmat"}>
             {fishAndChips.name} <span>{fishAndChips.price} kr</span>
           </a>
-          <Inquiry {...inquiry} compact />
+          <Inquiry href={href} group compact />
         </div>
       </section>
     </>
@@ -176,14 +178,14 @@ export function Terrace() {
       >
         <p>
           {t(
-            "Rett over gata fra Sandnes sentrum stasjon finner du utebordene våre i Kirkegata. Vi har parasoller og varmeovner for kjølige kvelder.",
-            "Our outdoor tables are on Kirkegata, just across from Sandnes sentrum station. We have parasols and outdoor heaters for cooler evenings.",
+            "Uteserveringen i Kirkegata er stengt for sesongen. Du finner oss inne i Folkets Hus, rett over gata fra Sandnes sentrum stasjon.",
+            "Our terrace on Kirkegata is closed for the season. Join us inside Folkets Hus, just across from Sandnes sentrum station.",
           )}
         </p>
         <div className="actions">
           <a className="action" href={"tel:" + phone}>
             <Phone size={18} />
-            {t("Spør om utebord", "Ask about a table")}
+            {t("Ring oss", "Call us")}
           </a>
           <a className="action ghost" data-directions="" href={mapUrl}>
             <MapPin size={18} />
@@ -212,8 +214,8 @@ export function Terrace() {
         </p>
         <p>
           {t(
-            "Vil du helst sitte ute? Ring oss samme dag for å høre om uteserveringen er åpen og om det er ledige bord.",
-            "Prefer to sit outside? Call us on the day to check whether the terrace is open and if we have a table for you.",
+            "I utesesongen har vi parasoller og varmeovner ved bordene i Kirkegata.",
+            "During the outdoor dining season, we have parasols and heaters by our tables on Kirkegata.",
           )}
         </p>
         <a className="line-link" href={url("/meny")}>
@@ -234,14 +236,18 @@ export function Events() {
       >
         <p>
           {t(
-            "En hel kveld viet én råvare. Tidligere har Jakob stått på kjøkkenet til både hummerkveld, lutefiskaften og biffkveld i Sandnes.",
-            "An entire evening built around one ingredient. Jakob has cooked everything from lobster and traditional Norwegian lutefisk to steak at past events in Sandnes.",
+            "Tre–fire ganger om våren og like ofte om høsten lager vi en egen meny for én kveld. Som regel skjer det på en fredag i Kirkegata.",
+            "Three or four times each spring and again in autumn, we cook a special menu for one night only. It’s usually a Friday here on Kirkegata.",
           )}
         </p>
         <div className="actions">
           <a className="action" href="https://www.facebook.com/SPOR3Sandnes/">
             {t("Se nytt på Facebook", "Updates on Facebook")}{" "}
             <ArrowUpRight size={18} />
+          </a>
+          <a className="action ghost" href={"tel:" + phone}>
+            <Phone size={18} aria-hidden="true" />
+            {t("Spør om neste kveld", "Ask about the next event")}
           </a>
         </div>
       </Intro>
@@ -252,21 +258,25 @@ export function Events() {
           "Our beef fillet with pepper sauce",
         )}
       >
-        <h2>{t("Når er neste kveld?", "When is the next event?")}</h2>
+        <h2>{t("To kvelder som går igjen", "Two annual traditions")}</h2>
         <p>
-          {t("Ta kontakt på", "Call")}{" "}
-          <a href={"tel:" + phone}>{t("51 53 69 00", "+47 51 53 69 00")}</a>{" "}
           {t(
-            "for å høre hvilke kvelder som er planlagt, hva som står på menyen og hvordan du melder deg på.",
-            "to find out what’s coming up, what we’re serving and how to book.",
+            "Hvert år inviterer vi til lutefiskaften og pinnekjøttkveld på Spor 3 i Sandnes. Flere av gjestene våre ber om plass til neste år når de har vært med én gang.",
+            "Every year we host two traditional Norwegian dinners at Spor 3 in Sandnes. One is devoted to lutefisk, a cured white fish, and the other to pinnekjøtt, salted and dried lamb ribs. Some guests ask to come back the following year.",
           )}
         </p>
         <p>
-          {t("Frister biff allerede nå?", "In the mood for steak today?")}{" "}
+          {t(
+            "På temakveldene lager Jakob mye av maten selv. Han har også stått på kjøkkenet til hummerkveld og biffkveld. Vil du smake på",
+            "Jakob does much of the cooking himself. He’s also hosted lobster nights and steak dinners. You can try",
+          )}{" "}
           <a href={url("/biff")}>
-            {t("Jakobs marinerte indrefilet", "Jakob’s marinated fillet")}
-          </a>{" "}
-          {t("står også på den vanlige menyen.", "is on our regular menu too.")}
+            {t("den marinerte indrefileten", "his marinated fillet steak")}
+          </a>
+          {t(
+            ", finner du den på den vanlige menyen også.",
+            " on the regular menu, too.",
+          )}
         </p>
         <a className="line-link" href={url("/grupper-og-selskap")}>
           {t("Planlegg en kveld med venner", "Plan a night out with friends")}{" "}
@@ -278,7 +288,7 @@ export function Events() {
 }
 
 export function Christmas() {
-  const { t } = useLanguage();
+  const { english, t } = useLanguage();
   return (
     <>
       <Intro
@@ -292,10 +302,13 @@ export function Christmas() {
           )}
         </p>
         <Inquiry
-          subject={t("Forespørsel om julebord", "Christmas dinner enquiry")}
-          message={t(
-            "Kan dere ta imot oss til julebord, og hva kan dere tilby av mat?\r\nØnskede datoer: \r\nAntall gjester: \r\nBudsjett per person: ",
-            "Can you host our Christmas dinner? What menu options do you have?\r\nPreferred dates: \r\nNumber of guests: \r\nBudget per person: ",
+          href={inquiryMailto(
+            english,
+            t("Forespørsel om julebord", "Christmas dinner enquiry"),
+            t(
+              "Kan dere ta imot oss til julebord, og hva kan dere tilby av mat?\r\nØnskede datoer: \r\nAntall gjester: \r\nBudsjett per person: ",
+              "Can you host our Christmas dinner? What menu options do you have?\r\nPreferred dates: \r\nNumber of guests: \r\nBudget per person: ",
+            ),
           )}
         />
       </Intro>
@@ -325,7 +338,7 @@ export function Christmas() {
 }
 
 export function May() {
-  const { t } = useLanguage();
+  const { english, t } = useLanguage();
   return (
     <>
       <Intro photo="vindu" title={t("17. mai i Sandnes", "17 May in Sandnes")}>
@@ -336,10 +349,13 @@ export function May() {
           )}
         </p>
         <Inquiry
-          subject={t("17. mai på Spor 3", "17 May at Spor 3")}
-          message={t(
-            "Holder dere åpent 17. mai, og er det mulig å bestille bord til mat?\r\nØnsket tidspunkt: \r\nAntall voksne og barn: ",
-            "Will you be open on 17 May, and can we reserve a table for a meal?\r\nPreferred time: \r\nNumber of adults and children: ",
+          href={inquiryMailto(
+            english,
+            t("17. mai på Spor 3", "17 May at Spor 3"),
+            t(
+              "Holder dere åpent 17. mai, og er det mulig å bestille bord til mat?\r\nØnsket tidspunkt: \r\nAntall voksne og barn: ",
+              "Will you be open on 17 May, and can we reserve a table for a meal?\r\nPreferred time: \r\nNumber of adults and children: ",
+            ),
           )}
         />
       </Intro>

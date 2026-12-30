@@ -103,6 +103,12 @@ function checkContent(page) {
   assert([data["@type"]].flat().includes("Restaurant"), "Missing Restaurant");
   assert.equal(data.subjectOf.url, url);
   assert.equal(data.subjectOf.inLanguage, lang);
+  assert(data.subjectOf.name, "Missing localized page name");
+  assert.equal(
+    data.subjectOf.about["@id"],
+    data["@id"],
+    "Wrong restaurant reference",
+  );
   const trail = data.subjectOf.breadcrumb?.itemListElement;
   if (trail) {
     const links = inside(nodes, one(withClass(main, "kicker"), "nav")).filter(
@@ -131,6 +137,7 @@ function checkContent(page) {
     "Question count differs from HTML",
   );
   for (const q of questions) {
+    assert.equal(q.inLanguage, lang, "Wrong language for question");
     const anchor = new URL(q["@id"]);
     assert.equal(anchor.origin + anchor.pathname, url);
     const content = inside(
@@ -169,6 +176,17 @@ function checkContent(page) {
   if (items.length) {
     assert.equal(menu.url, url);
     assert.equal(menu.inLanguage, lang);
+    for (const section of menu.hasMenuSection) {
+      const id = new URL(section.url).hash.slice(1);
+      assert.equal(section["@id"], url + "#" + id);
+      const block = inside(nodes, one(main, "section", { id }));
+      assert.equal(one(block, "h2").text, normalize(section.name));
+      assert.deepEqual(
+        withClass(block, "food-menu__dish").map((d) => url + "#" + d.attrs.id),
+        section.hasMenuItem.map((d) => d.url),
+        "Dishes in wrong menu section",
+      );
+    }
   }
   const prices = items.map((item, i) => {
     assert.equal(

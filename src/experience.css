@@ -32,6 +32,20 @@
   letter-spacing: -0.04em;
   margin-bottom: 36px;
 }
+.chef-intro {
+  max-width: 50ch;
+  margin: -12px 0 24px;
+  font-size: clamp(16px, 1.3vw, 18px);
+  text-wrap: pretty;
+}
+.chef-intro a {
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 4px;
+}
+.chef-intro a:hover {
+  color: var(--gold);
+}
 .chef-option {
   border-top: 1px solid #112f2755;
 }
@@ -325,19 +339,17 @@
   flex-wrap: wrap;
 }
 .language {
-  white-space: nowrap;
-  letter-spacing: 0.06em;
-  font-size: 0.84em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
 }
-.language span:nth-child(2) {
-  margin-inline: 0.42em;
-  opacity: 0.55;
-}
-.language .active {
-  font-weight: 750;
-  text-decoration: underline;
-  text-underline-offset: 5px;
-  text-decoration-color: var(--brass);
+.language img {
+  height: 16px;
+  object-fit: cover;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 22%);
 }
 .visit-dropdown {
   position: relative;
@@ -428,19 +440,8 @@
     column-gap: clamp(15px, 2.1vw, 40px);
   }
 }
-.mast-inner > .language {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-}
 @media (max-width: 370px) {
-  .mast-inner > .action svg,
-  .mast-inner > .language .active,
-  .mast-inner > .language span:nth-child(2) {
+  .mast-inner > .action svg {
     display: none;
-  }
-  .mast-inner > .language {
-    min-width: 36px;
-    justify-content: center;
   }
 }

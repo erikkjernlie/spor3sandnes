@@ -65,12 +65,12 @@ export default function FoodMenu() {
                 >
                   {id === "biff"
                     ? t(
-                        "Historien bak marinaden",
-                        "The story behind the marinade",
+                        "Indrefileten og Jakobs marinade",
+                        "The fillet steak and Jakob’s marinade",
                       )
                     : t(
-                        "Slik ble Ulf-burgeren til",
-                        "How the Ulf burger came to be",
+                        "Sammenlign burgerne og les om smakstesten",
+                        "Compare burgers and read about the taste test",
                       )}{" "}
                   <ArrowRight aria-hidden="true" />
                 </a>

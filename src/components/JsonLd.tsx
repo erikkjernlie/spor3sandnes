@@ -45,6 +45,7 @@ function foodMenu(menuUrl: string, english: boolean) {
     inLanguage: english ? "en" : "nb",
     hasMenuSection: menuFor(english).map(({ id, title, items }) => ({
       "@type": "MenuSection",
+      "@id": menuUrl + "#" + id,
       name: title,
       url: menuUrl + "#" + id,
       hasMenuItem: items.map((item) => menuItem(menuUrl, item)),
@@ -57,7 +58,7 @@ const restaurant = {
   "@type": ["Restaurant", "BarOrPub"],
   "@id": siteUrl + "/#restaurant",
   name: "Spor 3 Sandnes",
-  alternateName: "Spor 3",
+  alternateName: ["Spor 3", "Spor 3 Gastropub"],
   url: siteUrl + "/",
   telephone: phone,
   email,
@@ -100,6 +101,7 @@ export default function JsonLd({ questions }: { questions: Question[] }) {
   const pageUrl = siteUrl + url(page);
   const menuUrl = siteUrl + url("/meny");
   const hasMenu = page === "/meny" ? foodMenu(menuUrl, english) : menuUrl;
+  const trail = trailFor(locale);
   const subjectOf = {
     "@type":
       page === "/om-spor-3"
@@ -109,6 +111,7 @@ export default function JsonLd({ questions }: { questions: Question[] }) {
           : "WebPage",
     "@id": pageUrl + "#webpage",
     url: pageUrl,
+    name: trail[trail.length - 1].name,
     inLanguage: english ? "en" : "nb",
     about: { "@id": restaurant["@id"] },
     mainEntity:
@@ -122,7 +125,7 @@ export default function JsonLd({ questions }: { questions: Question[] }) {
         ? undefined
         : {
             "@type": "BreadcrumbList",
-            itemListElement: trailFor(locale).map(({ name, href }, i) => ({
+            itemListElement: trail.map(({ name, href }, i) => ({
               "@type": "ListItem",
               position: i + 1,
               name,
@@ -133,6 +136,7 @@ export default function JsonLd({ questions }: { questions: Question[] }) {
       ? questions.map(({ id, question, answer }) => ({
           "@type": "Question",
           "@id": pageUrl + "#" + id,
+          inLanguage: english ? "en" : "nb",
           name: question,
           acceptedAnswer: { "@type": "Answer", text: answer },
         }))

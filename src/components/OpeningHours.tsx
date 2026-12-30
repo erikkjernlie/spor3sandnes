@@ -1,12 +1,21 @@
 import { useLanguage } from "@/language";
 import { useNotices } from "./Notices";
-import { ArrowUpRight, ChefHat, Clock3, MapPin, Phone } from "lucide-react";
+import {
+  ArrowUpRight,
+  CalendarDays,
+  ChefHat,
+  Clock3,
+  MapPin,
+  Phone,
+} from "lucide-react";
 import {
   hours,
   kitchenClose,
   dateLabel,
   mapUrl,
   phone,
+  groupMailto,
+  maxDiningGroup,
   email,
 } from "@/data/place";
 
@@ -88,17 +97,50 @@ export function VisitBar() {
   );
 }
 
+function HolidayHours({ seasonal }: { seasonal: boolean }) {
+  const { t } = useLanguage();
+  return (
+    <a
+      className={seasonal ? "holiday-hours seasonal" : "holiday-hours"}
+      href="https://www.facebook.com/SPOR3Sandnes/"
+    >
+      <CalendarDays aria-hidden="true" />
+      <div>
+        <strong>
+          {seasonal
+            ? t(
+                "Jul og nyttår kan ha andre åpningstider",
+                "Hours may vary over Christmas and New Year",
+              )
+            : t(
+                "Helligdager kan ha andre åpningstider",
+                "Holiday hours may vary",
+              )}
+        </strong>
+        <span>
+          {t("Se oppdateringer på Facebook", "Check Facebook for updates")}
+        </span>
+      </div>
+      <ArrowUpRight size={18} aria-hidden="true" />
+    </a>
+  );
+}
+
 export default function OpeningHours() {
   const { english, page, url, t } = useLanguage();
   const { clock, notices } = useNotices();
   const special = notices.exceptions.filter(
     (row) => clock && row.date >= clock.date,
   );
+  // Use the restaurant's Oslo date, also for visitors in other time zones.
+  const monthDay = clock?.date.slice(5);
+  const christmas = !!monthDay && (monthDay >= "12-15" || monthDay <= "01-01");
   return (
     <section id="apningstider" className="visit-section">
       <div className="wrap pair">
         <div>
           <h2>{english ? "Opening hours" : "Åpningstider"}</h2>
+          {christmas && !special.length && <HolidayHours seasonal />}
           {special.length > 0 && (
             <table className="week special-week">
               <caption>
@@ -170,19 +212,7 @@ export default function OpeningHours() {
               ))}
             </tbody>
           </table>
-          {!special.length && (
-            <p className="exceptions">
-              {english
-                ? "Holiday hours may vary."
-                : "Helligdager kan ha andre åpningstider."}{" "}
-              <a href="https://www.facebook.com/SPOR3Sandnes/">
-                {english
-                  ? "Check Facebook for updates"
-                  : "Se oppdateringer på Facebook"}
-              </a>
-              .
-            </p>
-          )}
+          {!christmas && !special.length && <HolidayHours seasonal={false} />}
         </div>
         <div id="kontakt">
           <h2>{english ? "Find us" : "Finn oss"}</h2>
@@ -204,11 +234,16 @@ export default function OpeningHours() {
           </address>
           {page !== "/grupper-og-selskap" && (
             <>
-              <h3>{english ? "Coming with a group?" : "Er dere mange?"}</h3>
+              <h3>
+                {english ? "Party of 7 or more?" : "Er dere 7 eller flere?"}
+              </h3>
               <p>
+                <a href={groupMailto(english)} data-inquiry="">
+                  {t("Send oss en e-post", "Email us")}
+                </a>{" "}
                 {t(
-                  "Ring oss med dato og antall gjester, så ser vi om vi har plass til hele gjengen.",
-                  "Call us with your preferred date, time and party size so we can check availability.",
+                  `med dato, klokkeslett og antall gjester. Opptil ${maxDiningGroup} kan spise sammen hos oss.`,
+                  `with your date, time and party size. Up to ${maxDiningGroup} guests can dine together.`,
                 )}{" "}
                 <a href={url("/grupper-og-selskap")}>
                   {t("Mer om grupper og selskap", "More about group bookings")}
