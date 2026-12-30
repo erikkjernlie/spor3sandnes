@@ -38,22 +38,24 @@ export function LanguageSwitch() {
   }, []);
   if (!page) return null;
   const target = english ? page : englishPaths[page];
+  const label = english ? "Bytt til norsk" : "Switch to English";
   return (
     <a
       className="language"
       href={target + hash}
       hrefLang={english ? "nb" : "en"}
-      aria-label={english ? "Bytt til norsk" : "Switch to English"}
+      aria-label={label}
+      title={label}
       lang={english ? "nb" : "en"}
     >
       {/* SVGs from flagcdn.com, served locally alongside the site. */}
       <img
         src={english ? "/images/flag-no.svg" : "/images/flag-gb.svg"}
-        alt=""
+        alt={english ? "🇳🇴" : "🇬🇧"}
+        aria-hidden="true"
         width="24"
         height="16"
       />
-      {english ? "NO" : "EN"}
     </a>
   );
 }

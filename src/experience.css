@@ -341,10 +341,9 @@
 .language {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-  letter-spacing: 0.06em;
-  font-size: 0.84em;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
 }
 .language img {
   height: 16px;
@@ -441,15 +440,8 @@
     column-gap: clamp(15px, 2.1vw, 40px);
   }
 }
-.mast-inner > .language {
-  min-height: 44px;
-}
 @media (max-width: 370px) {
   .mast-inner > .action svg {
     display: none;
-  }
-  .mast-inner > .language {
-    min-width: 36px;
-    justify-content: center;
   }
 }
