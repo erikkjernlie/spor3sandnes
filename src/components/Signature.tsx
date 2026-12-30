@@ -38,7 +38,7 @@ export default function Signature() {
         />
       </div>
       <div>
-        <h2>{t("Fra kjøkkenet", "From the kitchen")}</h2>
+        <h2>{t("Middag i Sandnes sentrum", "Dinner in central Sandnes")}</h2>
         {dishes.map(({ item, url, label }, i) => (
           <div key={item.name} className="chef-option">
             <h3>
@@ -65,10 +65,15 @@ export default function Signature() {
             </div>
           </div>
         ))}
-        <a className="action" href={url("/meny")}>
-          <BookOpen size={18} />
-          {t("Se hele menyen", "View the full menu")}
-        </a>
+        <footer className="actions">
+          <a className="action" href={url("/meny")}>
+            <BookOpen size={18} />
+            {t("Se hele menyen", "View the full menu")}
+          </a>
+          <a className="line-link" href={url("/grupper-og-selskap")}>
+            {t("Middag for grupper", "Group dining")} <ArrowRight />
+          </a>
+        </footer>
       </div>
     </section>
   );

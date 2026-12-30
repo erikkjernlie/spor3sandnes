@@ -893,6 +893,9 @@ address svg {
 .intro p:not(.kicker) a {
   white-space: nowrap;
 }
+.intro p a.menu-hours {
+  white-space: normal;
+}
 .intro nav.kicker a {
   display: inline-flex;
   align-items: center;

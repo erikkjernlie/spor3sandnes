@@ -141,6 +141,24 @@ function checkContent(page) {
     assert.equal(one(content, "p").text, normalize(q.acceptedAnswer.text));
   }
   const dishes = withClass(main, "food-menu__dish");
+  const story = withClass(main, "story").flatMap((s) => inside(nodes, s));
+  const featured = data.subjectOf.mainEntity ?? [];
+  const cards = withClass(story, "item");
+  assert.equal(featured.length, cards.length, "Featured dish count differs");
+  for (const [i, item] of featured.entries()) {
+    const card = inside(nodes, cards[i]);
+    assert.equal(one(card, "h3").text, normalize(item.name));
+    assert.equal(one(card, "p").text, normalize(item.description));
+    const expected = [item.offers]
+      .flat()
+      .map((offer) =>
+        [offer.name, offer.price, "kr"].filter(Boolean).join(" "),
+      );
+    assert.equal(
+      one(card, "strong").text.replaceAll(" · ", " "),
+      expected.join(" / "),
+    );
+  }
   const menu = data.hasMenu;
   const items = menu?.hasMenuSection?.flatMap((s) => s.hasMenuItem) ?? [];
   assert.equal(
@@ -158,6 +176,7 @@ function checkContent(page) {
       url + "#" + dishes[i].attrs.id,
       "Wrong menu item link",
     );
+    assert.equal(item["@id"], item.url, "Missing stable dish ID");
     const content = inside(nodes, dishes[i]);
     assert.equal(one(content, "h3").text, normalize(item.name));
     const offers = [item.offers].flat();
@@ -172,6 +191,8 @@ function checkContent(page) {
   });
   return {
     prices,
+    items,
+    featured,
     questions: answers.map((a) => a.attrs.id).sort(),
     menu: menu.url ?? menu,
   };
@@ -341,6 +362,12 @@ export async function checkSeo(outDir = "dist") {
       menu?.content?.prices.length && menu.lang === p.lang,
       p.url + " missing localized menu",
     );
+    for (const dish of p.content.featured)
+      assert.deepEqual(
+        dish,
+        menu.content.items.find((item) => item["@id"] === dish["@id"]),
+        p.url + " disagrees with the menu for " + dish.name,
+      );
   }
   console.log(
     `SEO checks passed for ${localized.length} localized pages, ${urls.length} sitemap URLs.`,

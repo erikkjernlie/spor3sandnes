@@ -61,7 +61,7 @@ export default function FoodMenu() {
               {(id === "biff" || id === "burger") && (
                 <a
                   className="food-menu__story line-link"
-                  href={url(id === "biff" ? "/biff" : "/burger")}
+                  href={url(id === "biff" ? "/biff" : "/burger") + "#story"}
                 >
                   {id === "biff"
                     ? t(

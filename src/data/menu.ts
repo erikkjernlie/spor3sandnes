@@ -272,6 +272,13 @@ export function dishId(item: MenuItem) {
   );
 }
 
+export function storyDishes(burger: boolean, english: boolean) {
+  return (burger ? [ulfBurger, bbqBurger] : [steak]).map((item) => ({
+    ...localizeItem(item, english),
+    id: dishId(item),
+  }));
+}
+
 export function menuFor(english: boolean) {
   return menuSections.map((section) => ({
     ...section,

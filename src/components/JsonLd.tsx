@@ -1,7 +1,7 @@
 import { useNotices } from "./Notices";
 import { trailFor, useLanguage } from "@/language";
 import type { Question } from "@/data/questions";
-import { menuFor } from "@/data/menu";
+import { menuFor, storyDishes, type MenuItem } from "@/data/menu";
 import {
   addressPoint,
   tripadvisor,
@@ -12,6 +12,29 @@ import {
   phone,
   siteUrl,
 } from "@/data/place";
+
+function menuItem(menuUrl: string, item: MenuItem & { id: string }) {
+  const { id, name, description, price, largePrice } = item;
+  const url = menuUrl + "#" + id;
+  return {
+    "@type": "MenuItem",
+    "@id": url,
+    url,
+    name,
+    description,
+    offers: largePrice
+      ? [
+          { "@type": "Offer", name: "100 g", price, priceCurrency: "NOK" },
+          {
+            "@type": "Offer",
+            name: "160 g",
+            price: largePrice,
+            priceCurrency: "NOK",
+          },
+        ]
+      : { "@type": "Offer", price, priceCurrency: "NOK" },
+  };
+}
 
 function foodMenu(menuUrl: string, english: boolean) {
   return {
@@ -24,30 +47,7 @@ function foodMenu(menuUrl: string, english: boolean) {
       "@type": "MenuSection",
       name: title,
       url: menuUrl + "#" + id,
-      hasMenuItem: items.map(
-        ({ id, name, description, price, largePrice }) => ({
-          "@type": "MenuItem",
-          url: menuUrl + "#" + id,
-          name,
-          description,
-          offers: largePrice
-            ? [
-                {
-                  "@type": "Offer",
-                  name: "100 g",
-                  price,
-                  priceCurrency: "NOK",
-                },
-                {
-                  "@type": "Offer",
-                  name: "160 g",
-                  price: largePrice,
-                  priceCurrency: "NOK",
-                },
-              ]
-            : { "@type": "Offer", price, priceCurrency: "NOK" },
-        }),
-      ),
+      hasMenuItem: items.map((item) => menuItem(menuUrl, item)),
     })),
   };
 }
@@ -84,7 +84,11 @@ const restaurant = {
 
   priceRange: "$$",
   currenciesAccepted: "NOK",
-  sameAs: ["https://www.facebook.com/SPOR3Sandnes/", tripadvisor],
+  sameAs: [
+    "https://www.facebook.com/SPOR3Sandnes/",
+    tripadvisor,
+    "https://maps.apple.com/place?place-id=IA40DDAA3188A3AB1",
+  ],
   acceptsReservations: bookingUrl,
 };
 
@@ -107,6 +111,12 @@ export default function JsonLd({ questions }: { questions: Question[] }) {
     url: pageUrl,
     inLanguage: english ? "en" : "nb",
     about: { "@id": restaurant["@id"] },
+    mainEntity:
+      page === "/biff" || page === "/burger"
+        ? storyDishes(page === "/burger", english).map((item) =>
+            menuItem(menuUrl, item),
+          )
+        : undefined,
     breadcrumb:
       page === "/"
         ? undefined
