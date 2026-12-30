@@ -29,7 +29,7 @@ const norwegianPages: Page[] = [
     path: "/meny",
     title: "Meny med priser og allergener | Spor 3 Sandnes",
     description:
-      "Se hele matmenyen på Spor 3 i Sandnes. Velg blant annet mellom marinert indrefilet, Ulf-burger, pizza, nachos og fish & chips.",
+      "Sjekk kjøkkentider og priser på Spor 3 i Sandnes sentrum. Se biff, Ulf-burger, pizza og pubmat som nachos og fish & chips.",
     image: "biff",
   },
   {
@@ -73,7 +73,7 @@ const norwegianPages: Page[] = [
     path: "/grupper-og-selskap",
     title: "Firmamiddag og bursdag i Sandnes | Grupper på Spor 3",
     description:
-      "Planlegg middag for en gruppe i Sandnes sentrum. Se priser fra menyen og spør Spor 3 om bord til firmamiddag, bursdag eller en kveld med venner.",
+      "Hva koster en middag for åtte? Se et priseksempel fra menyen og spør om bord til firmamiddag eller bursdag ved Sandnes sentrum stasjon.",
   },
   {
     path: "/uteservering",
@@ -101,7 +101,7 @@ const englishCopy: Record<PagePath, [title: string, description?: string]> = {
   ],
   "/meny": [
     "Menu, prices and allergens | Spor 3 Sandnes",
-    "See the full Spor 3 food menu in English, including steak, burgers, pizza, pub food and desserts. Prices in Norwegian kroner.",
+    "Check kitchen hours, prices and allergens at Spor 3 in central Sandnes. Browse steaks, burgers, pizza and pub food, including nachos and fish & chips.",
   ],
   "/biff": [
     "Steak in Sandnes | Spor 3",
@@ -129,7 +129,7 @@ const englishCopy: Record<PagePath, [title: string, description?: string]> = {
   ],
   "/grupper-og-selskap": [
     "Group dining and celebrations in Sandnes | Spor 3",
-    "Planning a birthday, team dinner or gathering in Sandnes? Check menu prices and ask us about seating your group together.",
+    "Planning a birthday or team dinner in Sandnes? See what dinner for eight could cost and ask about sitting together near Sandnes sentrum station.",
   ],
   "/uteservering": [
     "Outdoor dining in central Sandnes | Spor 3",

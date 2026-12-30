@@ -1,4 +1,4 @@
-import { NoticesProvider, SiteBanner } from "@/components/Notices";
+import { NoticesProvider, SiteBanner, useNotices } from "@/components/Notices";
 import Questions from "@/components/Questions";
 import { questionsFor } from "@/data/questions";
 import { useLanguage } from "@/language";
@@ -12,13 +12,16 @@ import Signature from "@/components/Signature";
 import History, { PhotoAlbum } from "@/components/History";
 import Testimonials, { Press, RatingSummary } from "@/components/Testimonials";
 import Hero from "@/components/Hero";
-import OpeningHours, { VisitBar } from "@/components/OpeningHours";
+import OpeningHours, {
+  KitchenLabel,
+  VisitBar,
+} from "@/components/OpeningHours";
 import Footer from "@/components/Footer";
 import FoodMenu from "@/components/FoodMenu";
 import JsonLd from "@/components/JsonLd";
 import Admin from "@/pages/Admin";
 import BookingRedirect from "@/pages/BookingRedirect";
-import { localizeItem, steak, bbqBurger, ulfBurger } from "@/data/menu";
+import { storyDishes, steak, bbqBurger, ulfBurger } from "@/data/menu";
 
 import "./experience.css";
 import Intro from "@/components/Intro";
@@ -86,9 +89,7 @@ export function House({ full = false }: { full?: boolean }) {
 
 function FoodStory({ burger = false }: { burger?: boolean }) {
   const { english, t, url } = useLanguage();
-  const items = (burger ? [ulfBurger, bbqBurger] : [steak]).map((item) =>
-    localizeItem(item, english),
-  );
+  const items = storyDishes(burger, english);
   return (
     <>
       <Intro
@@ -114,17 +115,26 @@ function FoodStory({ burger = false }: { burger?: boolean }) {
           <a href="#retter">
             {t("Priser og allergener", "Prices and allergens")}
           </a>{" "}
+          ·{" "}
+          <a href="#story">
+            {burger
+              ? t("Smakstesten", "Taste test")
+              : t("Jakobs marinade", "Jakob’s marinade")}
+          </a>{" "}
           · <a href="#apningstider">{t("Kjøkkentider", "Kitchen hours")}</a>
         </p>
       </Intro>
-      <section className="wrap pair story">
+      <section className="wrap pair story" id="story">
         <div>
           <h2>
             {burger
-              ? t("Tre burgere, én vinner", "Three burgers, one winner")
+              ? t(
+                  "Da Sandnes Ulf valgte burger",
+                  "How Sandnes Ulf picked a burger",
+                )
               : t(
-                  "En marinade med 30 års historie",
-                  "A marinade 30 years in the making",
+                  "Jakobs marinade gjennom 30 år",
+                  "Jakob’s marinade, 30 years in the making",
                 )}
           </h2>
           {burger ? (
@@ -185,6 +195,23 @@ function FoodStory({ burger = false }: { burger?: boolean }) {
         </div>
       </section>
     </>
+  );
+}
+
+function MenuIntro() {
+  const { t } = useLanguage();
+  const { clock } = useNotices();
+  return (
+    <Intro photo="biff-mork" title={t("Matmeny", "Food menu")}>
+      <p>
+        <a href="#apningstider" className="menu-hours">
+          {clock && t("Kjøkkenet · ", "Kitchen · ")}
+          <KitchenLabel />
+        </a>{" "}
+        · <a href="#questions">{t("Spørsmål", "FAQs")}</a> ·{" "}
+        <a href="/meny.pdf">{t("PDF-meny", "PDF in Norwegian")}</a>
+      </p>
+    </Intro>
   );
 }
 
@@ -250,15 +277,7 @@ function Site({ home }: Layout) {
             path={url("/meny")}
             element={
               <>
-                <Intro photo="biff-mork" title={t("Matmeny", "Food menu")}>
-                  <p>
-                    <a href="#apningstider">
-                      {t("Kjøkkentider", "Kitchen hours")}
-                    </a>{" "}
-                    · <a href="#questions">{t("Spørsmål", "FAQs")}</a> ·{" "}
-                    <a href="/meny.pdf">{t("PDF-meny", "PDF in Norwegian")}</a>
-                  </p>
-                </Intro>
+                <MenuIntro />
                 <FoodMenu />
               </>
             }

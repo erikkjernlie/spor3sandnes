@@ -5,6 +5,7 @@ import {
   bbqBurger,
   steakSandwich,
   nachos,
+  fishAndChips,
   dishId,
   localizeItem,
 } from "./menu";
@@ -74,6 +75,18 @@ export function questionsFor({
           ),
           href: mapUrl,
           link: t("Vis på kart", "Get directions"),
+        },
+        {
+          id: "before-train",
+          question: t(
+            "Rekker vi å spise før toget?",
+            "Can we have dinner before our train?",
+          ),
+          answer: t(
+            "Sandnes sentrum stasjon ligger rett over gata fra Spor 3. Har dere kort tid til avgang, ring 51 53 69 00 og si når toget går. Da kan vi sjekke med kjøkkenet før dere kommer.",
+            "Spor 3 is just across the street from Sandnes sentrum station. If you’re short on time, call +47 51 53 69 00 with your departure time so we can check with the kitchen before you arrive.",
+          ),
+          ...call,
         },
         {
           id: "kitchen",
@@ -159,6 +172,19 @@ export function questionsFor({
         .join(" ");
       const answers: Question[] = [
         {
+          id: "pub-food",
+          question: t(
+            "Hva slags pubmat serverer dere?",
+            "What pub food do you serve?",
+          ),
+          answer: t(
+            `På Spor 3 i Sandnes sentrum får du blant annet nachos med tacokjøtt til ${nachos.price} kr og fish & chips med remulade til ${fishAndChips.price} kr. Kjøkkenet stenger før baren.`,
+            `At Spor 3 in central Sandnes, try the nachos with seasoned minced beef for ${nachos.price} kr or fish & chips with remoulade for ${fishAndChips.price} kr. The kitchen closes before the bar.`,
+          ),
+          href: "#pubmat",
+          link: t("Se all pubmaten", "See all pub food"),
+        },
+        {
           id: "weekend",
           question: t(
             "Når kan vi spise i helgen?",
@@ -236,6 +262,22 @@ export function questionsFor({
           ...book,
         },
         {
+          id: "pepper-sauce",
+          question: t(
+            "Hvilken saus anbefaler Jakob til indrefileten?",
+            "Which sauce does Jakob recommend with the fillet?",
+          ),
+          answer: t(
+            "Jakob Sanne anbefaler husets peppersaus til den grillede indrefileten. Han har finjustert marinaden i over 30 år.",
+            "Jakob Sanne recommends the house pepper sauce with the grilled beef fillet. He’s spent over 30 years refining the marinade.",
+          ),
+          href: url("/anmeldelser") + "#sekser",
+          link: t(
+            "Les hva Sandnesposten mente",
+            "Read the local paper’s verdict",
+          ),
+        },
+        {
           id: "other-steaks",
           question: t(
             "Har dere andre biffretter?",
@@ -264,6 +306,22 @@ export function questionsFor({
           ...book,
         },
         {
+          id: "ulf",
+          question: t(
+            "Hvorfor heter den Ulf-burgeren?",
+            "Why is it called the Ulf burger?",
+          ),
+          answer: t(
+            "Spillere, supportere og samarbeidspartnere fra Sandnes Ulf smakte på tre burgere før 2026-sesongen. Burgeren med jalapeños og chilimayo fikk flest stemmer og ble Ulf-burgeren på Spor 3.",
+            "Players, fans and sponsors of local football club Sandnes Ulf tried three burgers before the 2026 season. The one with jalapeños and chilli mayo won the vote and became the Ulf burger at Spor 3.",
+          ),
+          href: url("/meny") + "#" + dishId(ulfBurger),
+          link: t(
+            "Se Ulf-burgeren på menyen",
+            "Find the Ulf burger on the menu",
+          ),
+        },
+        {
           id: "sides",
           question: t(
             "Følger det med fries?",
@@ -290,6 +348,31 @@ export function questionsFor({
             "Call or email Spor 3 with the date, time and number of guests. We’ll check the seating plan for that evening. Talk to us before making several separate bookings.",
           ),
           ...call,
+        },
+        {
+          id: "team-dinner",
+          question: t(
+            "Må vi velge samme rett til firmamiddagen?",
+            "Does everyone need to order the same dish for a team dinner?",
+          ),
+          answer: t(
+            "Det avklarer vi med dere når vi vet hvor mange dere blir og når dere vil spise. Fortell oss gjerne hvilke retter dere vurderer og hva dere vil bruke per person.",
+            "We’ll check with the kitchen once we know your group size and preferred time. Tell us which dishes you have in mind and your budget per person.",
+          ),
+          ...menu,
+        },
+        {
+          id: "birthday",
+          question: t(
+            "Hvordan avtaler vi en bursdagsmiddag?",
+            "How do we arrange a birthday dinner?",
+          ),
+          answer: t(
+            "Ring oss eller send en e-post med ønsket dato, tid og antall gjester. Ta kontakt før dere bestiller hvis noen har allergier eller dere har spesielle ønsker for feiringen.",
+            "Call or email with your preferred date, time and party size. Please contact us before booking if anyone has allergies or you have special plans for the celebration.",
+          ),
+          href: url("/meny") + "#allergener",
+          link: t("Les om allergener", "Read about allergens"),
         },
         {
           id: "christmas",

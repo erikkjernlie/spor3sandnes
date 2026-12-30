@@ -12,21 +12,35 @@ import {
 import { email, phone, mapUrl } from "@/data/place";
 import "./Visit.css";
 
-function Inquiry({ subject, message }: { subject: string; message: string }) {
+function Inquiry({
+  subject,
+  message,
+  label,
+  compact = false,
+}: {
+  subject: string;
+  message: string;
+  label?: string;
+  compact?: boolean;
+}) {
   const { t } = useLanguage();
   const body =
     t("Hei Spor 3!\r\n\r\n", "Hello Spor 3!\r\n\r\n") +
     message +
     t("\r\n\r\nHilsen ", "\r\n\r\nBest wishes, ");
+  const href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  if (compact)
+    return (
+      <a data-inquiry="" href={href}>
+        <strong>{label}</strong>
+        <Mail size={20} aria-hidden="true" />
+      </a>
+    );
   return (
     <div className="actions">
-      <a
-        className="action"
-        data-inquiry=""
-        href={`mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`}
-      >
+      <a className="action" data-inquiry="" href={href}>
         <Mail size={18} />
-        {t("Skriv til oss", "Email us")}
+        {label ?? t("Skriv til oss", "Email us")}
       </a>
       <a className="action ghost" href={"tel:" + phone}>
         <Phone size={18} />
@@ -55,6 +69,16 @@ function Feature({
 
 export function Groups() {
   const { english, t, url } = useLanguage();
+  const inquiry = {
+    label: t("Spør om bord på e-post", "Email about a table"),
+    subject: t("Bord til en gruppe", "Table for a group"),
+    message: t(
+      "Kan vi sitte sammen hos dere?\r\nDato og klokkeslett: \r\nAntall gjester: \r\nAnledning og ønsker: \r\nBudsjett per person (valgfritt): \r\n\r\nTrenger vi å bestille maten på forhånd?",
+      "Can you seat us together?\r\nDate and time: \r\nNumber of guests: \r\nOccasion and requests: \r\nBudget per person (optional): \r\n\r\nDo we need to order the food in advance?",
+    ),
+  };
+  const dinner = 4 * bbqBurger.price + 4 * fishAndChips.price;
+  const number = new Intl.NumberFormat(english ? "en-GB" : "nb-NO");
   return (
     <>
       <Intro
@@ -63,31 +87,27 @@ export function Groups() {
       >
         <p>
           {t(
-            "Firmamiddag, bursdag eller en kveld med venner i Sandnes sentrum? Send oss dato, klokkeslett og antall gjester, så sjekker vi om dere kan sitte sammen.",
-            "Planning a team dinner, birthday or night out with friends in central Sandnes? Tell us your date, time and group size so we can check if we can seat you together.",
+            "Samle kollegaer eller venner til middag rett ved Sandnes sentrum stasjon. Send oss dato, klokkeslett og antall gjester, så sjekker vi om dere kan sitte sammen.",
+            "Meet friends or colleagues for dinner just across from Sandnes sentrum station. Tell us your date, time and group size so we can check if we can seat you together.",
           )}
         </p>
-        <Inquiry
-          subject={t("Bord til en gruppe", "Table for a group")}
-          message={t(
-            "Har dere plass til oss?\r\nDato og klokkeslett: \r\nAntall gjester: \r\nAnledning og ønsker: ",
-            "Do you have room for our group?\r\nDate and time: \r\nNumber of guests: \r\nOccasion and requests: ",
-          )}
-        />
+        <Inquiry {...inquiry} />
       </Intro>
       <section className="wrap pair feature">
         <div>
-          <h2>{t("Hva koster en middag?", "How much is dinner?")}</h2>
+          <h2>{t("Middag for flere", "Dinner together")}</h2>
+          <h3>{t("Firmamiddag", "Team dinner")}</h3>
           <p>
             {t(
-              "Her er noen priser fra den vanlige menyen. Del gjerne menyen med de andre før dere bestemmer dere. Er dere mange, kan vi avklare hva som bør bestilles på forhånd.",
-              "Here are a few prices from our regular menu. Feel free to share the menu with the group. For larger parties, get in touch to discuss what to order in advance.",
+              "Har dere et budsjett per person? Ta det med i forespørselen. Vi kan også avklare om dere bør bestille maten på forhånd.",
+              "Have a budget per person in mind? Include it in your email. We can also let you know if you need to order food in advance.",
             )}
           </p>
+          <h3>{t("Bursdagsmiddag", "Birthday dinner")}</h3>
           <p>
             {t(
-              "Har noen i følget matallergi?",
-              "Does anyone in your group have a food allergy?",
+              "Si gjerne fra om det er noe dere ønsker til feiringen. Har noen i følget matallergi?",
+              "Let us know if you have any special requests for the celebration. Does anyone in your group have a food allergy?",
             )}{" "}
             <a href={url("/meny") + "#allergener"}>
               {t("Se allergenene på menyen", "Check the allergens on our menu")}
@@ -97,12 +117,33 @@ export function Groups() {
               "and talk to us before your visit.",
             )}
           </p>
+          <h3>{t("En kveld med venner", "Dinner with friends")}</h3>
+          <p>
+            {t(
+              "Kommer dere med ulike tog? Møt hverandre i Folkets Hus, rett over gata fra stasjonen. Del gjerne menyen med gjengen før dere kommer.",
+              "Arriving on different trains? Meet at Folkets Hus, just across the street from the station. Share the menu with your friends before you come.",
+            )}
+          </p>
           <a className="line-link" href={url("/meny")}>
             {t("Se hele menyen", "View the full menu")} <ArrowRight />
           </a>
         </div>
         <div className="price-list">
-          <h3>{t("Fra menyen", "From our menu")}</h3>
+          <h3>
+            {t("Hva koster middag for åtte?", "How much is dinner for eight?")}
+          </h3>
+          <p>
+            {t(
+              `Fire BBQ Cheeseburger spesial og fire fish & chips koster ${number.format(dinner)} kr til sammen. Det blir ${number.format(dinner / 8)} kr per person i snitt, før drikke.`,
+              `Four BBQ Cheeseburger Specials and four orders of fish & chips cost ${number.format(dinner)} kr in total. That’s an average of ${number.format(dinner / 8)} kr per person before drinks.`,
+            )}
+          </p>
+          <p>
+            {t(
+              `Velger alle indrefilet på 160 g, blir det ${number.format(8 * steak.largePrice)} kr før drikke. Begge eksemplene følger den vanlige menyen.`,
+              `If everyone orders the 160 g beef fillet, the total is ${number.format(8 * steak.largePrice)} kr before drinks. Both examples use regular menu prices.`,
+            )}
+          </p>
           <a href={url("/biff")}>
             {t("Indrefilet, 100 g", "Beef fillet, 100 g")}{" "}
             <span>{steak.price} kr</span>
@@ -118,6 +159,7 @@ export function Groups() {
           <a href={url("/meny") + "#pubmat"}>
             {fishAndChips.name} <span>{fishAndChips.price} kr</span>
           </a>
+          <Inquiry {...inquiry} compact />
         </div>
       </section>
     </>

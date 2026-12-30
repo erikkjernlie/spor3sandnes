@@ -13,30 +13,33 @@ import {
 const format = (time: string) => time.replace(":", ".");
 const range = (from: string, to: string) => format(from) + "–" + format(to);
 
-export function VisitBar() {
+export function KitchenLabel() {
   const { english, t } = useLanguage();
   const { clock, notices } = useNotices();
+  if (!clock) return t("Se kjøkkentider", "Kitchen hours");
+  const { today, nextKitchen: next } = clock;
+  if (clock.lateKitchen)
+    return t("Til kl. ", "Until ") + format(clock.yesterday.kitchenClose);
+  if (today.kitchen && !next) return range(today.kitchen, today.kitchenClose);
+  if (
+    !next ||
+    notices.exceptions.some((row) => row.date === clock.date && !row.kitchen)
+  )
+    return t("Stengt i dag", "Closed today");
+  const when = notices.exceptions.some(
+    (row) => row.date > clock.date && row.date <= next.date,
+  )
+    ? dateLabel(next.date, english)
+    : t(next.label.toLowerCase(), next.day);
+  return english
+    ? "Opens " + when + " at " + next.kitchen
+    : "Åpner " + when + " kl. " + format(next.kitchen);
+}
+
+export function VisitBar() {
+  const { english, t } = useLanguage();
+  const { clock } = useNotices();
   const day = clock?.today;
-  const next = clock?.nextKitchen;
-  function kitchenLabel() {
-    if (!clock) return t("Se kjøkkentider", "Kitchen hours");
-    if (clock.lateKitchen)
-      return t("Til kl. ", "Until ") + format(clock.yesterday.kitchenClose);
-    if (day.kitchen && !next) return range(day.kitchen, day.kitchenClose);
-    if (
-      !next ||
-      notices.exceptions.some((row) => row.date === clock.date && !row.kitchen)
-    )
-      return t("Stengt i dag", "Closed today");
-    const when = notices.exceptions.some(
-      (row) => row.date > clock.date && row.date <= next.date,
-    )
-      ? dateLabel(next.date, english)
-      : t(next.label.toLowerCase(), next.day);
-    return english
-      ? "Opens " + when + " at " + next.kitchen
-      : "Åpner " + when + " kl. " + format(next.kitchen);
-  }
   function hoursLabel() {
     if (!clock) return t("Se alle tider", "All hours");
     if (clock.pastMidnight)
@@ -70,7 +73,7 @@ export function VisitBar() {
           <ChefHat />
           <span>
             <strong>{t("Kjøkkenet", "Kitchen")}</strong>
-            {kitchenLabel()}
+            <KitchenLabel />
           </span>
         </a>
         <a href={"tel:" + phone}>

@@ -28,6 +28,7 @@
 }
 .chef h2 {
   font: 400 clamp(46px, 5vw, 84px)/1 var(--serif);
+  text-wrap: balance;
   letter-spacing: -0.04em;
   margin-bottom: 36px;
 }
@@ -75,8 +76,9 @@
   font-weight: 650;
   border-bottom: 1px solid;
 }
-.chef .action {
+.chef .actions {
   margin-top: 30px;
+  column-gap: 24px;
 }
 .house {
   position: relative;
