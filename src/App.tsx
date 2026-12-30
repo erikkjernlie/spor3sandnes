@@ -104,25 +104,36 @@ function FoodStory({ burger = false }: { burger?: boolean }) {
         <p>
           {burger
             ? t(
-                `Rett over gata fra Sandnes sentrum stasjon serverer vi Ulf-burger med jalapeños til ${ulfBurger.price} kr og BBQ Cheeseburger spesial til ${bbqBurger.price} kr.`,
-                `Just across from Sandnes sentrum station, we serve the Ulf burger with jalapeños for ${ulfBurger.price} kr and the BBQ Cheeseburger Special for ${bbqBurger.price} kr.`,
+                `BBQ Cheeseburger spesial med fries og to dipper koster ${bbqBurger.price} kr. Liker du litt ekstra sting? Prøv Ulf-burgeren med jalapeños og chilimayo til ${ulfBurger.price} kr.`,
+                `The BBQ Cheeseburger Special comes with fries and two dips for ${bbqBurger.price} kr. Like a little heat? Try the Ulf burger with jalapeños and chilli mayo for ${ulfBurger.price} kr.`,
               )
             : t(
-                `På Spor 3 ved Sandnes sentrum stasjon får du marinert indrefilet av okse med fries og valgfri saus. Velg 100 g til ${steak.price} kr eller 160 g til ${steak.largePrice} kr.`,
-                `At Spor 3 by Sandnes sentrum station, we serve marinated beef fillet with fries and your choice of sauce. Choose 100 g for ${steak.price} kr or 160 g for ${steak.largePrice} kr.`,
+                `Marinert indrefilet av okse med fries og valgfri saus. Velg 100 g til ${steak.price} kr eller 160 g til ${steak.largePrice} kr.`,
+                `Marinated beef fillet with fries and your choice of sauce. Choose 100 g for ${steak.price} kr or 160 g for ${steak.largePrice} kr.`,
               )}
         </p>
-        <p>
-          <a href="#retter">
+        {!burger && (
+          <strong className="dinner-pair">
+            {t(
+              `Biff for to · 2 × 100 g for ${2 * steak.price} kr`,
+              `Steak for two · 2 × 100 g for ${2 * steak.price} kr`,
+            )}
+          </strong>
+        )}
+        <div className="actions">
+          <Booking />
+          <a className="action ghost" href="#retter">
             {t("Priser og allergener", "Prices and allergens")}
-          </a>{" "}
-          ·{" "}
+          </a>
+        </div>
+        <p className="food-links">
+          <a href="#apningstider">{t("Kjøkkentider", "Kitchen hours")}</a>
+          {" · "}
           <a href="#story">
             {burger
               ? t("Smakstesten", "Taste test")
               : t("Jakobs marinade", "Jakob’s marinade")}
-          </a>{" "}
-          · <a href="#apningstider">{t("Kjøkkentider", "Kitchen hours")}</a>
+          </a>
         </p>
       </Intro>
       <section className="wrap pair story" id="story">

@@ -78,9 +78,11 @@ export function Brand() {
 export function Booking({
   outline = false,
   plain = false,
+  label,
 }: {
   outline?: boolean;
   plain?: boolean;
+  label?: string;
 }) {
   const { t } = useLanguage();
   return (
@@ -97,7 +99,7 @@ export function Booking({
       }}
     >
       {!plain && <CalendarDays size={18} aria-hidden="true" />}
-      {t("Bestill bord", "Book a table")}
+      {label ?? t("Bestill bord", "Book a table")}
     </a>
   );
 }
