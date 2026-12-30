@@ -1,4 +1,6 @@
+import { SteakReview } from "./Testimonials";
 import { useLanguage } from "@/language";
+import { maxDiningGroup } from "@/data/place";
 import { useState } from "react";
 import { ArrowRight, BookOpen, Plus, Minus } from "lucide-react";
 import { localizeItem, steak, bbqBurger, nachos } from "@/data/menu";
@@ -36,9 +38,25 @@ export default function Signature() {
           src={"/images/" + choice.image + ".webp"}
           alt={choice.item.name}
         />
+        {choice.image === "biff" && <SteakReview compact />}
       </div>
       <div>
         <h2>{t("Middag i Sandnes sentrum", "Dinner in central Sandnes")}</h2>
+        <p className="chef-intro">
+          {t(
+            "Spor 3 er en familiedrevet restaurant i Kirkegata. Her serverer vi ",
+            "Our family runs Spor 3 on Kirkegata. Try our ",
+          )}
+          <a href={url("/biff")}>
+            {t("marinert indrefilet", "marinated beef fillet")}
+          </a>
+          {", "}
+          <a href={url("/burger")}>{t("burgere", "burgers")}</a>
+          {t(
+            " og pubmat som nachos og fish & chips.",
+            " or pub favourites like nachos and fish & chips.",
+          )}
+        </p>
         {dishes.map(({ item, url, label }, i) => (
           <div key={item.name} className="chef-option">
             <h3>
@@ -71,7 +89,11 @@ export default function Signature() {
             {t("Se hele menyen", "View the full menu")}
           </a>
           <a className="line-link" href={url("/grupper-og-selskap")}>
-            {t("Middag for grupper", "Group dining")} <ArrowRight />
+            {t(
+              `Middag for opptil ${maxDiningGroup}`,
+              `Dining for up to ${maxDiningGroup}`,
+            )}{" "}
+            <ArrowRight />
           </a>
         </footer>
       </div>

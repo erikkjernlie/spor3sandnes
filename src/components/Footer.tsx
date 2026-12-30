@@ -18,6 +18,8 @@ export default function Footer() {
           <a href={url("/apningstider-og-kontakt")}>
             {t("Åpningstider og kontakt", "Hours and contact")}
           </a>
+          <a href={url("/om-spor-3")}>{t("Om Spor 3", "About us")}</a>
+          <a href={url("/anmeldelser")}>{t("Anmeldelser", "Reviews")}</a>
           <a href="https://www.facebook.com/SPOR3Sandnes/">Facebook</a>
           <LanguageSwitch />
           <Consent />

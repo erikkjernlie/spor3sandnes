@@ -1,7 +1,7 @@
 import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { StaticRouter } from "react-router-dom";
 import App from "./App";
-import { siteUrl } from "./data/place";
+import { maxDiningGroup, siteUrl } from "./data/place";
 import { steak, bbqBurger, ulfBurger } from "./data/menu";
 
 import {
@@ -23,13 +23,13 @@ const norwegianPages: Page[] = [
     path: "/",
     title: "Restaurant i Sandnes sentrum | Spor 3 Gastropub",
     description:
-      "Rett over gata fra Sandnes sentrum stasjon finner du Spor 3 i Kirkegata 1. Se meny med priser, sjekk kjøkkentider og bestill bord til biff eller burger.",
+      "Spor 3 er en familiedrevet restaurant og gastropub i Sandnes sentrum. Se menyen med biff, burgere og pubmat, sjekk kjøkkentider og bestill bord.",
   },
   {
     path: "/meny",
     title: "Meny med priser og allergener | Spor 3 Sandnes",
     description:
-      "Sjekk kjøkkentider og priser på Spor 3 i Sandnes sentrum. Se biff, Ulf-burger, pizza og pubmat som nachos og fish & chips.",
+      "På jakt etter mat i Sandnes sentrum? Se priser og allergener for indrefilet, Ulf-burger, pizza og fish & chips på Spor 3. Sjekk når kjøkkenet er åpent.",
     image: "biff",
   },
   {
@@ -55,7 +55,7 @@ const norwegianPages: Page[] = [
     path: "/anmeldelser",
     title: "Anmeldelser og presseomtaler av Spor 3 Sandnes",
     description:
-      "Se hva gjestene, Sandnesposten og Stavanger Aftenblad sier om maten, servicen og stemningen på Spor 3 i Sandnes.",
+      "Hvorfor fikk indrefileten terningkast seks under 100-ugå? Les gjesteomtaler og utdrag fra Sandnesposten og Stavanger Aftenblad om Spor 3 i Sandnes.",
   },
   {
     path: "/om-spor-3",
@@ -72,20 +72,19 @@ const norwegianPages: Page[] = [
   {
     path: "/grupper-og-selskap",
     title: "Firmamiddag og bursdag i Sandnes | Grupper på Spor 3",
-    description:
-      "Hva koster en middag for åtte? Se et priseksempel fra menyen og spør om bord til firmamiddag eller bursdag ved Sandnes sentrum stasjon.",
+    description: `Opptil ${maxDiningGroup} gjester kan spise sammen på Spor 3 i Sandnes sentrum. Se priseksempler for firmamiddag og bursdag. Send oss en e-post for 7 eller flere.`,
   },
   {
     path: "/uteservering",
     title: "Uteservering i Sandnes sentrum | Spor 3",
     description:
-      "Se menyen, finn kjøkkentidene og ring oss om utebord i Kirkegata 1. Spor 3 har uteservering med parasoller og varmeovner rett ved Sandnes sentrum stasjon.",
+      "Uteserveringen i Kirkegata er stengt for sesongen. Se meny og kjøkkentider for et måltid inne på Spor 3 ved Sandnes sentrum stasjon.",
   },
   {
     path: "/arrangementer",
     title: "Temakvelder og arrangementer i Sandnes | Spor 3",
     description:
-      "Les om tidligere temakvelder med hummer, lutefisk og biff hos Spor 3 i Sandnes. Ta kontakt for å høre om nye datoer, meny og påmelding.",
+      "Spor 3 i Sandnes inviterer til lutefiskaften og pinnekjøttkveld hvert år. Les om temakveldene og spør om neste dato, meny og påmelding.",
     image: "biff",
   },
   // No description means these pages are excluded from both the sitemap and search.
@@ -97,7 +96,7 @@ const norwegianPages: Page[] = [
 const englishCopy: Record<PagePath, [title: string, description?: string]> = {
   "/": [
     "Restaurant and gastropub in Sandnes | Spor 3",
-    "Book a table across from Sandnes sentrum station. Explore the menu, kitchen hours and directions to Spor 3 at Kirkegata 1.",
+    "Visit our family-run restaurant and gastropub across from Sandnes sentrum station. See steaks, burgers and pub food, check kitchen hours and book a table.",
   ],
   "/meny": [
     "Menu, prices and allergens | Spor 3 Sandnes",
@@ -121,7 +120,7 @@ const englishCopy: Record<PagePath, [title: string, description?: string]> = {
   ],
   "/anmeldelser": [
     "Guest reviews and press coverage | Spor 3 Sandnes",
-    "Read translated reviews from guests and local newspapers covering the food and service at Spor 3 in Sandnes.",
+    "Find out why Sandnesposten gave the beef fillet six out of six at the 100-ugå food festival. Read guest reviews and press coverage of Spor 3 in Sandnes.",
   ],
   "/apningstider-og-kontakt": [
     "Opening hours, directions and contact | Spor 3 Sandnes",
@@ -129,15 +128,15 @@ const englishCopy: Record<PagePath, [title: string, description?: string]> = {
   ],
   "/grupper-og-selskap": [
     "Group dining and celebrations in Sandnes | Spor 3",
-    "Planning a birthday or team dinner in Sandnes? See what dinner for eight could cost and ask about sitting together near Sandnes sentrum station.",
+    `Up to ${maxDiningGroup} guests can dine together at Spor 3 in central Sandnes. See sample prices for birthdays and team dinners. Email us for groups of 7 or more.`,
   ],
   "/uteservering": [
     "Outdoor dining in central Sandnes | Spor 3",
-    "Find outdoor seating with parasols and heaters near Sandnes sentrum station. Call ahead for availability and check kitchen hours.",
+    "Our terrace on Kirkegata is closed for the season. See the menu and kitchen hours for indoor dining at Spor 3 near Sandnes sentrum station.",
   ],
   "/arrangementer": [
     "Food events at Spor 3 | Sandnes",
-    "Read about past lobster, lutefisk and steak nights in Sandnes and find out how to ask about future food events.",
+    "Discover annual lutefisk and pinnekjøtt dinners at Spor 3 in Sandnes. Find out how to ask about dates, menus and booking for our next food event.",
   ],
   "/julebord": ["Christmas dinner in Sandnes | Spor 3"],
   "/17-mai": ["17 May in Sandnes | Spor 3"],

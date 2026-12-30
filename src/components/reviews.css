@@ -1,3 +1,48 @@
+.review-die {
+  flex-shrink: 0;
+}
+.steak-review .review-die,
+.dish-review .review-die {
+  transform: rotate(-10deg);
+}
+.dish-review {
+  position: absolute;
+  right: clamp(12px, 1.5vw, 22px);
+  bottom: clamp(12px, 1.5vw, 22px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 17px 13px 14px;
+  background: #162f29f7;
+  color: var(--cream);
+  border: 1px solid #ebbd79aa;
+  border-radius: 5px;
+  box-shadow: 0 3px 14px #1d130c26;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.dish-review strong {
+  display: block;
+  font: 400 22px/1.2 var(--serif);
+}
+.dish-review:hover {
+  border-color: var(--brass);
+  background: var(--ink);
+}
+@media (max-width: 680px) {
+  .dish-review {
+    padding: 8px 12px;
+    gap: 9px;
+    font-size: 12px;
+  }
+  .dish-review strong {
+    font-size: 18px;
+  }
+  .dish-review .review-die {
+    width: 32px;
+    height: 32px;
+  }
+}
 .hero-scores,
 .hero-scores span {
   display: flex;
@@ -127,12 +172,16 @@
   max-width: 52ch;
   margin: 18px 0 0;
 }
-.clippings a {
+.clippings a,
+.award .clipping-link {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   margin-top: 18px;
   border-bottom: 1px solid currentColor;
+}
+.clippings a + a {
+  margin-left: 16px;
 }
 .voices,
 .history,
@@ -346,7 +395,7 @@ html:has(.album dialog[open]) {
     border-top: 1px solid #94633166;
     padding-top: 20px;
   }
-    .voices > p {
+  .voices > p {
     text-align: left;
     margin-top: 18px;
   }
@@ -408,4 +457,43 @@ html:has(.album dialog[open]) {
   .hero-scores span + span {
     padding-left: 9px;
   }
+}
+
+.story-award {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-block: 24px;
+  padding-block: 18px;
+  border-block: 1px solid #94633166;
+  font-size: 15px;
+}
+.story-award strong {
+  display: block;
+  font: 400 clamp(21px, 2vw, 26px)/1.2 var(--serif);
+}
+.story-award svg {
+  color: var(--gold);
+  flex-shrink: 0;
+}
+.story-award svg:last-child {
+  margin-left: auto;
+}
+.story-award:hover strong,
+.steak-guest a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.steak-guest blockquote {
+  font: 400 clamp(22px, 2vw, 29px)/1.35 var(--serif);
+  text-wrap: pretty;
+}
+.steak-guest figcaption,
+.story p.story-source {
+  font-size: 15px;
+  margin: 10px 0 20px;
+}
+.steak-guest a {
+  display: inline-flex;
+  align-items: center;
 }

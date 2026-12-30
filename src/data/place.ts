@@ -1,4 +1,6 @@
 export const siteUrl = "https://www.spor3sandnes.no";
+// Largest group for a seated meal, not the venue's occupancy limit.
+export const maxDiningGroup = 40;
 export const bookingUrl = "https://spor-3.resos.com/booking";
 export const email = "sanne.jakob@gmail.com";
 export const phone = "+4751536900";
@@ -175,3 +177,25 @@ export const stationInfo = {
   nb: "https://www.banenor.no/reise-og-trafikk/stasjoner/-s-/sandnes/",
   en: "https://www.banenor.no/en/traffic-and-travel/railway-stations/-s-/sandnes/",
 };
+
+export function inquiryMailto(
+  english: boolean,
+  subject: string,
+  message: string,
+) {
+  const body =
+    (english ? "Hello Spor 3!\r\n\r\n" : "Hei Spor 3!\r\n\r\n") +
+    message +
+    (english ? "\r\n\r\nBest wishes, " : "\r\n\r\nHilsen ");
+  return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+export function groupMailto(english: boolean) {
+  const t = (nb: string, en: string) => (english ? en : nb);
+  const subject = t("Bord til en gruppe", "Table for a group");
+  const message = t(
+    "Kan vi sitte sammen hos dere?\r\nDato og klokkeslett: \r\nAntall gjester: \r\nAnledning og ønsker: \r\nBudsjett per person (valgfritt): \r\n\r\nTrenger vi å bestille maten på forhånd?",
+    "Can you seat us together?\r\nDate and time: \r\nNumber of guests: \r\nOccasion and requests: \r\nBudget per person (optional): \r\n\r\nDo we need to order the food in advance?",
+  );
+  return inquiryMailto(english, subject, message);
+}

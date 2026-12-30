@@ -5,7 +5,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { bookingUrl, osloTime, type Notices, type Banner } from "@/data/place";
+import { Booking } from "./Navigation";
+import { osloTime, type Notices, type Banner } from "@/data/place";
 import { emptyNotices, parseNotices } from "@/data/notices.js";
 import { useLanguage } from "@/language";
 
@@ -80,8 +81,10 @@ export function BannerStrip({
       {banner.link !== "none" &&
         (preview ? (
           <u>{label}</u>
+        ) : hours ? (
+          <a href="#apningstider">{label}</a>
         ) : (
-          <a href={hours ? "#apningstider" : bookingUrl}>{label}</a>
+          <Booking plain />
         ))}
     </div>
   );

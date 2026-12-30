@@ -1,5 +1,5 @@
 import { useLanguage } from "@/language";
-import { ArrowRight, ArrowUpRight, Dice6, Star } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Star } from "lucide-react";
 import { mapUrl, tripadvisor } from "@/data/place";
 import "./reviews.css";
 
@@ -7,11 +7,77 @@ const restaurantGuru = "https://restaurantguru.com/Spor-3-Sandnes";
 const facebook = "https://www.facebook.com/SPOR3Sandnes/reviews/";
 const aftenbladet = "https://www.aftenbladet.no/kultur/i/dwv3qO/paa-sporet";
 
+// Local previews only. Public pages link to the publishers.
+function Clipping({ file }: { file: string }) {
+  const { t } = useLanguage();
+  const preview = import.meta.env.DEV && import.meta.env.VITE_PRESS_PREVIEW;
+  if (!preview) return null;
+  return (
+    <a
+      className="clipping-link"
+      href={preview + "/" + file + ".pdf"}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {t("Les avisutklippet (PDF)", "Read the clipping (PDF, Norwegian)")}{" "}
+      <ArrowUpRight size={16} aria-hidden="true" />
+    </a>
+  );
+}
+
 // Snapshots from the restaurant's December 2026 clippings. Not a live feed.
 const scores = [
   { source: "Google", score: "4,5", count: 244, url: mapUrl },
   { source: "Tripadvisor", score: "4,4", count: 40, url: tripadvisor },
 ];
+
+export function ReviewDie({ size = 40 }: { size?: number }) {
+  return (
+    <svg
+      className="review-die"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <rect
+        x="1"
+        y="1"
+        width="22"
+        height="22"
+        rx="4.5"
+        fill="#df252b"
+        stroke="#fff"
+        strokeWidth=".7"
+      />
+      <g fill="#fff">
+        <circle cx="7.5" cy="6.5" r="1.8" />
+        <circle cx="7.5" cy="12" r="1.8" />
+        <circle cx="7.5" cy="17.5" r="1.8" />
+        <circle cx="16.5" cy="6.5" r="1.8" />
+        <circle cx="16.5" cy="12" r="1.8" />
+        <circle cx="16.5" cy="17.5" r="1.8" />
+      </g>
+    </svg>
+  );
+}
+
+export function SteakReview({ compact = false }: { compact?: boolean }) {
+  const { t, url } = useLanguage();
+  return (
+    <a
+      className={compact ? "dish-review" : "steak-review"}
+      href={url("/anmeldelser") + "#sekser"}
+    >
+      <ReviewDie />
+      <span>
+        <strong>{t("Terningkast 6", "6/6 for our steak")}</strong>
+        Sandnesposten · 100-ugå
+      </span>
+      {!compact && <ArrowUpRight size={18} aria-hidden="true" />}
+    </a>
+  );
+}
 
 export function HeroScores() {
   const { english, url } = useLanguage();
@@ -50,7 +116,7 @@ export function RatingSummary() {
           </a>
         ))}
         <a href="#sekser">
-          <Dice6 aria-hidden="true" />
+          <ReviewDie />
           <span>
             <strong>{t("Terningkast 6", "Top score, 6/6")}</strong>
             {t("Indrefilet under 100-ugå", "Beef fillet at 100-ugå")}
@@ -67,7 +133,7 @@ export function Press({ full = false }: { full?: boolean }) {
     <section className="coverage" id="presse" aria-labelledby="presse-tittel">
       <div className="wrap">
         <div className="award" id="sekser">
-          <Dice6 size={54} strokeWidth={1.45} aria-hidden="true" />
+          <ReviewDie size={54} />
           <div>
             <h2 id="presse-tittel">
               {t(
@@ -89,6 +155,7 @@ export function Press({ full = false }: { full?: boolean }) {
                 )}
               </p>
             )}
+            <Clipping file="100-uga" />
           </div>
           <a href={url("/biff")} className="line-link">
             {t("Se biffretten", "See the steak")} <ArrowRight />
@@ -122,6 +189,7 @@ export function Press({ full = false }: { full?: boolean }) {
                 )}
               </p>
             )}
+            <Clipping file="bruland" />
           </figure>
           <figure>
             <h3>Stavanger Aftenblad</h3>
@@ -149,6 +217,7 @@ export function Press({ full = false }: { full?: boolean }) {
               {t("Les «På sporet»", "Read “På sporet” in Norwegian")}{" "}
               <ArrowUpRight size={16} />
             </a>
+            <Clipping file="pa-sporet" />
           </figure>
         </div>
       </div>
@@ -156,19 +225,51 @@ export function Press({ full = false }: { full?: boolean }) {
   );
 }
 
+interface GuestReview {
+  author: string;
+  source: string;
+  url: string;
+  stars: number;
+  date?: string;
+  quote: string;
+}
+
+function steakGuest(t: ReturnType<typeof useLanguage>["t"]): GuestReview {
+  return {
+    author: "Lene Margrethe K.",
+    source: "Facebook",
+    url: facebook,
+    stars: 5,
+    quote: t(
+      "Endte opp med å spise middag på Spor 3 begge kveldene! Lenge siden vi har fått så mør biff!",
+      "We ended up having dinner at Spor 3 both nights! It’s been a long time since we had steak that tender!",
+    ),
+  };
+}
+
+export function SteakGuestQuote() {
+  const { t, english } = useLanguage();
+  const guest = steakGuest(t);
+  return (
+    <figure className="steak-guest">
+      <blockquote>
+        {english ? "“" + guest.quote + "”" : "«" + guest.quote + "»"}
+      </blockquote>
+      <figcaption>
+        {guest.author} ·{" "}
+        <a href={guest.url}>
+          {guest.source} <ArrowUpRight size={14} aria-hidden="true" />
+        </a>
+        {english && " · Translated from Norwegian"}
+      </figcaption>
+    </figure>
+  );
+}
+
 export default function Testimonials({ full = false }: { full?: boolean }) {
   const { english, t, url } = useLanguage();
-  const guests = [
-    {
-      author: "Lene Margrethe K.",
-      source: "Facebook",
-      url: facebook,
-      stars: 5,
-      quote: t(
-        "Endte opp med å spise middag på Spor 3 begge kveldene! Lenge siden vi har fått så mør biff!",
-        "We ended up having dinner at Spor 3 both nights! It’s been a long time since we had steak that tender!",
-      ),
-    },
+  const guests: GuestReview[] = [
+    steakGuest(t),
     {
       author: "Kent H.",
       source: "Tripadvisor",

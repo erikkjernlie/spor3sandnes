@@ -33,6 +33,7 @@ export default function Questions({ items }: { items: Question[] }) {
             <p>{answer}</p>
             <a
               className="line-link"
+              data-inquiry={href.startsWith("mailto:") ? "" : undefined}
               data-directions={href === mapUrl ? "" : undefined}
               href={href}
             >
