@@ -3,7 +3,6 @@
 interface DishText {
   name: string;
   description?: string;
-  allergyNote?: string;
 }
 
 export interface MenuItem extends DishText {
@@ -67,15 +66,11 @@ export const pizzaMeatlover = {
   en: {
     name: "Meatlover pizza",
     description: `29 cm pizza with house pizza sauce, cheese, strips of beef fillet, bacon, pepperoni, onion and spices.`,
-    allergyNote:
-      "This pizza contains cheese, but milk is missing from the listed allergens. Check with the kitchen before ordering.",
   },
   price: 229,
   description:
     "29 cm pizza med husets pizzasaus, ost, strimler av indrefilet, bacon, pepperoni, løk og krydder.",
   allergens: ["gluten", "sulfitt", "selleri"],
-  allergyNote:
-    "Pizzaen har ost, men melk er ikke oppført i allergenlisten. Sjekk med kjøkkenet før du bestiller.",
 };
 
 export const nachos = {

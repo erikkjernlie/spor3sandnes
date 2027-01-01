@@ -22,11 +22,6 @@ function Dish({ item }: { item: MenuItem & { id: string } }) {
           {item.allergens.join(", ")}
         </p>
       )}
-      {item.allergyNote && (
-        <p>
-          <strong>{item.allergyNote}</strong>
-        </p>
-      )}
     </li>
   );
 }
