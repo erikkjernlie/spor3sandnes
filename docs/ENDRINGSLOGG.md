@@ -2,6 +2,12 @@
 
 Nyeste oppgave øverst. Følg [arbeidsrutinen](../AGENTS.md) og oppdater [prosjektoversikten](PROSJEKT.md) ved endret praksis. Lokale kontoendringer og uavklarte driftssaker loggføres i `.context/AI-STATUS.md`.
 
+## 2027-01-01 · Pizza Meatlover i nettmenyen
+
+- Fjernet den særskilte merknaden under Pizza Meatlover på norsk og engelsk. Ingrediensbeskrivelsen, allergenlisten, den generelle allergiinformasjonen og PDF-menyen er uendret.
+- Beskrivelsen nevner fortsatt ost, mens melk mangler i allergenlisten. Avklar dette med kjøkkenet før publisering.
+- Kontrollerte begge språk ved 390 og 1440 pikslers bredde. Alle 16 tester, TypeScript, bygg og SEO-sjekk besto.
+
 ## 2026-12-30 · Felles dokumentasjon i Git
 
 - La AI-instruks, prosjektoversikt og endringslogg under versjonskontroll. AI skal oppdatere relevante notater i samme oppgave. Git ignorerer lokale driftsnotater og vedlegg i `.context/`.
